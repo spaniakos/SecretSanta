@@ -20,6 +20,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/groups/{id}/bulk', [GroupController::class, 'bulk'])->whereNumber('id')->middleware('throttle:10,1,bulk-add:');
     Route::post('/groups/{id}/close', [GroupController::class, 'close'])->whereNumber('id');
     Route::post('/groups/{id}/reveal', [GroupController::class, 'reveal'])->whereNumber('id');
+    Route::post('/groups/{id}/verify', [GroupController::class, 'verify'])->whereNumber('id');
     Route::post('/groups/{id}/archive', [GroupController::class, 'archive'])->whereNumber('id');
 });
 

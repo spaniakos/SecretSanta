@@ -19,6 +19,8 @@ Status: approved 2026-11-30. Changes require explicit requirement revisions; tes
 - DRAW-02 Atomic transaction and concurrency-safe close, idempotent retries; database uniqueness on giver and recipient per group. Failed draw leaves group open with no assignments.
 - DRAW-03 Only giver can retrieve their own recipient, including organiser if participating; never disclose other assignments in views, responses or mail. Notify participants after commit; SMTP failure does not roll back draw; retry available.
 
+- DRAW-04 (approved addition): Owner-only read-only verification of persisted assignments in closed groups, including archived groups. Check exact giver and recipient sets and single complete cycle; return aggregate success or failure without exposing pairings, changing assignments or sending mail.
+
 ## Experience
 - UX-01 Responsive mobile-first Blade UI, English and Greek including validation and emails, accessible keyboard and reduced-motion support. Christmas illustrations, original logo/favicon and gift reveal. No wishlist, no third-party tracking.
 - UX-02 Simple flow: email → confirmation → groups → create/add or close/draw → private reveal. Empty/error/loading states; no horizontal overflow at 320px.

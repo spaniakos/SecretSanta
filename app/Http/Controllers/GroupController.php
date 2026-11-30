@@ -198,6 +198,37 @@ final class GroupController
         return redirect('/groups/'.$id);
     }
 
+    public function verify(Request $request, int $id)
+    {
+        $group = $this->owner($id, $request);
+        abort_unless($group->closed_at !== null, 409);
+        $members = DB::table('group_members')->where('group_id', $id)->pluck('id')->map(fn ($value) => (int) $value)->sort()->values()->all();
+        $assignments = DB::table('assignments')->where('group_id', $id)->get();
+        $givers = $assignments->pluck('giver_id')->map(fn ($value) => (int) $value)->sort()->values()->all();
+        $recipients = $assignments->pluck('recipient_id')->map(fn ($value) => (int) $value)->sort()->values()->all();
+        $valid = count($members) >= 3 && $members === $givers && $members === $recipients;
+        if ($valid) {
+            $pairs = $assignments->pluck('recipient_id', 'giver_id')->all();
+            $visited = [];
+            $current = $members[0];
+            for ($step = 0; $step < count($members); $step++) {
+                if (isset($visited[$current])) {
+                    $valid = false;
+                    break;
+                }
+                $visited[$current] = true;
+                $current = (int) $pairs[$current];
+            }
+            $valid = $valid && $current === $members[0] && count($visited) === count($members);
+        }
+
+        if (! $valid) {
+            return redirect('/groups/'.$id)->withErrors(['integrity' => __('Draw verification failed. Assignments have not been changed.')]);
+        }
+
+        return redirect('/groups/'.$id)->with('status', __('Draw verified: all :count participants give and receive exactly once.', ['count' => count($members)]));
+    }
+
     public function archive(Request $request, int $id)
     {
         $group = $this->owner($id, $request);

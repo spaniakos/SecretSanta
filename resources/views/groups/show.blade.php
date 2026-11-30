@@ -7,6 +7,9 @@
 <h1>{{ $group->name }}</h1><p class="description">{{ $group->description }}</p>
 <div class="meta"><span>{{ __('Participants') }}: {{ $members->count() }}</span>@if($group->budget !== null)<span>{{ __('Gift budget') }}: €{{ number_format($group->budget,2) }}</span>@endif @if($group->exchange_date)<span>{{ __('Exchange date') }}: {{ $group->exchange_date }}</span>@endif</div>
 </section>
+@if($isOwner && $group->closed_at)
+<section class="panel"><h2>{{ __('Draw integrity') }}</h2><p>{{ __('Check that every participant gives and receives exactly once, without revealing any assignments.') }}</p><form method="post" action="{{ url('/groups/'.$group->id.'/verify') }}">@csrf<button class="subtle">{{ __('Verify draw') }}</button></form></section>
+@endif
 @if($member)
 <section class="panel reveal">
 @if(!$group->closed_at)

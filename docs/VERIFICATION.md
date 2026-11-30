@@ -24,6 +24,7 @@ Audit regression commit 1c18405 failed before implementation; corrective commit 
 | DRAW-01 | DrawTest | Odd/even groups |
 | DRAW-02 | GroupTest, AssignmentIntegrityTest, Concurrency/run.php | No redraw |
 | DRAW-03 | PrivacyTest, HardeningTest, Browser/santa.spec.ts | Separate browser profiles |
+| DRAW-04 | DrawIntegrityCheckTest | Owner-only button, aggregate result and archived group verification |
 | UX-01 | LocaleTest, Browser/santa.spec.ts | Full bilingual review, keyboard and reduced motion |
 | UX-02 | Browser/santa.spec.ts | Visual review and error states |
 | OPS-01 | SQLite/MySQL CI, SmokeTest, locked dependencies | Fresh production-only install |
