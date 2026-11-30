@@ -11,7 +11,7 @@
 <body>
 <a class="skip" href="#main">{{ __('Skip to content') }}</a>
 <header class="topbar"><a class="brand" href="{{ auth()->check() ? url('/groups') : url('/') }}"><img src="{{ asset('images/gift.svg') }}" width="36" height="36" alt=""> Secret Santa</a>
-<nav aria-label="{{ __('Navigation') }}">@auth<a href="{{ url('/groups') }}">{{ __('My groups') }}</a><form method="post" action="{{ url('/logout') }}">@csrf<button class="subtle">{{ __('Sign out') }}</button></form>@endauth</nav></header>
+<nav aria-label="{{ __('Navigation') }}"><form method="post" action="{{ url('/locale/'.(app()->getLocale()==='el'?'en':'el')) }}">@csrf<button class="subtle" lang="{{ app()->getLocale()==='el'?'en':'el' }}">{{ app()->getLocale()==='el'?'EN':'ΕΛ' }}</button></form>@auth<a href="{{ url('/groups') }}">{{ __('My groups') }}</a><form method="post" action="{{ url('/logout') }}">@csrf<button class="subtle">{{ __('Sign out') }}</button></form>@endauth</nav></header>
 <main id="main" class="shell">
 @if(session('status'))<div class="notice" role="status">{{ session('status') }}</div>@endif
 @if($errors->any())<div class="notice error" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif

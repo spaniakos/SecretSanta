@@ -18,3 +18,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/groups/{id}/reveal',[GroupController::class,'reveal'])->whereNumber('id');
     Route::post('/groups/{id}/archive',[GroupController::class,'archive'])->whereNumber('id');
 });
+
+Route::post('/locale/{locale}', function (\Illuminate\Http\Request $request, string $locale) {
+    abort_unless(in_array($locale,['en','el'],true),404);
+    $request->session()->put('locale',$locale);
+    return redirect()->back();
+});
