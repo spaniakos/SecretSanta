@@ -109,6 +109,8 @@ Mark each test PASS only if the expected result occurs. Record exact reproductio
 | E07 | Reveal and revisit after logout/login | Same recipient |
 | E08 | Archive a closed group | Moves to archived section; remains accessible |
 | E09 | As organiser click Verify draw on closed and archived groups | Aggregate success with exact participant count, no pairings or changes |
+| E11 | Reveal then confirm in each participant profile | Confirmation persists; owner sees aggregate progress only |
+| E12 | Remind unconfirmed participants | Only pending participants receive new links; immediate repeat blocked |
 | E10 | As ordinary participant inspect same group | No Verify draw button; direct POST denied |
 | F01 | Sign in as outsider; visit copied private group URL | 403; no group details |
 | F02 | Visit same URL without login | Redirect to login |

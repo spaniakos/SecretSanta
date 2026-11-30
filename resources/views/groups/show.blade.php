@@ -10,12 +10,20 @@
 @if($isOwner && $group->closed_at)
 <section class="panel"><h2>{{ __('Draw integrity') }}</h2><p>{{ __('Check that every participant gives and receives exactly once, without revealing any assignments.') }}</p><form method="post" action="{{ url('/groups/'.$group->id.'/verify') }}">@csrf<button class="subtle">{{ __('Verify draw') }}</button></form></section>
 @endif
+@if($isOwner && $group->closed_at)
+<section class="panel"><h2>{{ __('Participation status') }}</h2>
+<p>{{ $progress->whereNotNull('confirmed_at')->count() }} / {{ $progress->count() }} {{ __('Confirmed participants') }}</p>
+<ul class="members">@foreach($progress as $person)<li><span>{{ $person->name }}</span><span>{{ $person->confirmed_at ? __('Confirmed') : ($person->revealed_at ? __('Recipient revealed') : ($person->accessed_at ? __('Group accessed') : ($person->notified_at ? __('Email sent') : __('Notification pending')))) }}</span></li>@endforeach</ul>
+<form method="post" action="{{ url('/groups/'.$group->id.'/remind') }}">@csrf<button @disabled($progress->whereNull('confirmed_at')->isEmpty())>{{ __('Remind unconfirmed participants') }}</button></form>
+</section>
+@endif
 @if($member)
 <section class="panel reveal">
 @if(!$group->closed_at)
 <h2>{{ __('Waiting for the draw') }}</h2><p>{{ __('Your organiser will close the group when everyone has joined.') }}</p>
 @elseif($recipient !== null)
 <img class="gift opened" src="{{ asset('images/open-gift.svg') }}" alt="" width="180" height="180"><h2>{{ __('You are Secret Santa for...') }}</h2><p class="recipient">{{ $recipient }}</p><p>{{ __("Remember, it's a secret!") }}</p>
+@if($revealed->confirmed_at)<p>{{ __('Participation confirmed.') }}</p>@else<form method="post" action="{{ url('/groups/'.$group->id.'/acknowledge') }}">@csrf<button>{{ __('I confirm my participation') }}</button></form>@endif
 @else
 <img class="gift" src="{{ asset('images/gift.svg') }}" alt="" width="180" height="180"><h2>{{ __('Your Christmas mission awaits!') }}</h2><form method="post" action="{{ url('/groups/'.$group->id.'/reveal') }}">@csrf<button>{{ __('Unwrap my recipient') }}</button></form>
 @endif

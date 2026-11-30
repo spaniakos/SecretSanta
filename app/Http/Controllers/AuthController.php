@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\MagicLinks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 
 final class AuthController
@@ -33,12 +34,13 @@ final class AuthController
 
     public function login(Request $request, string $token, MagicLinks $links)
     {
+        $groupId = DB::table('magic_links')->where('token_hash', hash('sha256', $token))->value('group_id');
         $user = $links->consume($token);
         abort_unless($user !== null, 410);
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/groups');
+        return redirect($groupId !== null && DB::table('group_members')->where('group_id', $groupId)->where('user_id', $user->id)->exists() ? '/groups/'.$groupId : '/groups');
     }
 
     public function logout(Request $request)

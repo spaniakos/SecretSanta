@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Draw;
 use App\Services\MagicLinks;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -27,10 +28,10 @@ final class GroupController
         return $group;
     }
 
-    private function notify(User $user, MagicLinks $links): bool
+    private function notify(User $user, MagicLinks $links, ?int $groupId = null, string $purpose = 'login'): bool
     {
         try {
-            $links->send($user);
+            $links->send($user, $groupId, $purpose);
 
             return true;
         } catch (\Exception $e) {
@@ -80,11 +81,17 @@ final class GroupController
         $member = DB::table('group_members')->where('group_id', $id)->where('user_id', $request->user()->id)->first();
         $isOwner = (int) $group->owner_id === (int) $request->user()->id;
         abort_unless($isOwner || $member, 403);
+        if ($member && $group->closed_at !== null) {
+            DB::table('group_members')->where('id', $member->id)->whereNull('accessed_at')->update(['accessed_at' => now()]);
+        }
         $members = DB::table('group_members')->where('group_id', $id)->select('id', 'name', 'invited_at')->get();
+        $progress = $isOwner && $group->closed_at !== null ? DB::table('group_members')->leftJoin('assignments', function ($join) {
+            $join->on('assignments.giver_id', '=', 'group_members.id')->on('assignments.group_id', '=', 'group_members.group_id');
+        })->where('group_members.group_id', $id)->select('group_members.name', 'group_members.notified_at', 'group_members.accessed_at', 'assignments.revealed_at', 'assignments.confirmed_at')->get() : collect();
         $revealed = $member ? DB::table('assignments')->where('group_id', $id)->where('giver_id', $member->id)->whereNotNull('revealed_at')->first() : null;
         $recipient = $revealed ? DB::table('group_members')->where('group_id', $id)->where('id', $revealed->recipient_id)->value('name') : null;
 
-        return response()->view('groups.show', compact('group', 'member', 'isOwner', 'members', 'recipient'))->header('Cache-Control', 'private, no-store');
+        return response()->view('groups.show', compact('group', 'member', 'isOwner', 'members', 'recipient', 'progress', 'revealed'))->header('Cache-Control', 'private, no-store');
     }
 
     public function add(Request $request, int $id, MagicLinks $links)
@@ -179,7 +186,9 @@ final class GroupController
         }, 3);
         $failed = 0;
         foreach (User::whereIn('id', $users)->get() as $user) {
-            if (! $this->notify($user, $links)) {
+            if ($this->notify($user, $links, $id, 'draw')) {
+                DB::table('group_members')->where('group_id', $id)->where('user_id', $user->id)->update(['notified_at' => now()]);
+            } else {
                 $failed++;
             }
         }
@@ -196,6 +205,40 @@ final class GroupController
         $assignment->whereNull('revealed_at')->update(['revealed_at' => now()]);
 
         return redirect('/groups/'.$id);
+    }
+
+    public function acknowledge(Request $request, int $id)
+    {
+        $member = DB::table('group_members')->where('group_id', $id)->where('user_id', $request->user()->id)->first();
+        abort_unless($member !== null, 403);
+        $assignment = DB::table('assignments')->where('group_id', $id)->where('giver_id', $member->id)->whereNotNull('revealed_at');
+        abort_unless((clone $assignment)->exists(), 409);
+        $assignment->whereNull('confirmed_at')->update(['confirmed_at' => now()]);
+
+        return redirect('/groups/'.$id)->with('status', __('Participation confirmed.'));
+    }
+
+    public function remind(Request $request, int $id, MagicLinks $links)
+    {
+        $group = $this->owner($id, $request);
+        abort_unless($group->closed_at !== null, 409);
+        $key = 'group-reminder:'.$id;
+        abort_unless(Cache::add($key, true, 900), 429);
+        $pending = DB::table('group_members')->join('assignments', function ($join) {
+            $join->on('assignments.giver_id', '=', 'group_members.id')->on('assignments.group_id', '=', 'group_members.group_id');
+        })->where('group_members.group_id', $id)->whereNull('assignments.confirmed_at')->pluck('group_members.user_id');
+        $sent = 0;
+        $failed = 0;
+        foreach (User::whereIn('id', $pending)->get() as $user) {
+            if ($this->notify($user, $links, $id, 'reminder')) {
+                DB::table('group_members')->where('group_id', $id)->where('user_id', $user->id)->update(['notified_at' => now()]);
+                $sent++;
+            } else {
+                $failed++;
+            }
+        }
+
+        return redirect('/groups/'.$id)->with('status', __('Reminders sent: :sent. Failed: :failed.', ['sent' => $sent, 'failed' => $failed]));
     }
 
     public function verify(Request $request, int $id)

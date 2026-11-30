@@ -70,5 +70,20 @@
   "Verify draw": "Έλεγχος κλήρωσης",
   "Check that every participant gives and receives exactly once, without revealing any assignments.": "Ελέγξτε ότι κάθε συμμετέχων δίνει και λαμβάνει ακριβώς ένα δώρο, χωρίς αποκάλυψη των αντιστοιχίσεων.",
   "Draw verified: all :count participants give and receive exactly once.": "Η κλήρωση επαληθεύτηκε: και οι :count συμμετέχοντες δίνουν και λαμβάνουν ακριβώς ένα δώρο.",
-  "Draw verification failed. Assignments have not been changed.": "Ο έλεγχος κλήρωσης απέτυχε. Οι αντιστοιχίσεις δεν έχουν αλλάξει."
+  "Draw verification failed. Assignments have not been changed.": "Ο έλεγχος κλήρωσης απέτυχε. Οι αντιστοιχίσεις δεν έχουν αλλάξει.",
+  "Participation confirmed.": "Η συμμετοχή επιβεβαιώθηκε.",
+  "Participation status": "Κατάσταση συμμετοχής",
+  "Confirmed participants": "Επιβεβαιωμένοι συμμετέχοντες",
+  "Confirmed": "Επιβεβαιώθηκε",
+  "Recipient revealed": "Ο παραλήπτης αποκαλύφθηκε",
+  "Group accessed": "Πρόσβαση στην ομάδα",
+  "Email sent": "Το email εστάλη",
+  "Notification pending": "Εκκρεμεί ειδοποίηση",
+  "Remind unconfirmed participants": "Υπενθύμιση σε μη επιβεβαιωμένους συμμετέχοντες",
+  "I confirm my participation": "Επιβεβαιώνω τη συμμετοχή μου",
+  "Reminders sent: :sent. Failed: :failed.": "Υπενθυμίσεις που εστάλησαν: :sent. Απέτυχαν: :failed.",
+  "Your Secret Santa draw is ready": "Η κλήρωση του Secret Santa είναι έτοιμη",
+  "Please confirm your Secret Santa participation": "Επιβεβαιώστε τη συμμετοχή σας στο Secret Santa",
+  "Your recipient is ready. Sign in, reveal your recipient and confirm your participation.": "Ο παραλήπτης σας είναι έτοιμος. Συνδεθείτε, αποκαλύψτε τον παραλήπτη και επιβεβαιώστε τη συμμετοχή σας.",
+  "Reveal my recipient": "Αποκάλυψη του παραλήπτη μου"
 }

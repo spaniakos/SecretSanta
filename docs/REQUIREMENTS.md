@@ -21,6 +21,8 @@ Status: approved 2026-11-30. Changes require explicit requirement revisions; tes
 
 - DRAW-04 (approved addition): Owner-only read-only verification of persisted assignments in closed groups, including archived groups. Check exact giver and recipient sets and single complete cycle; return aggregate success or failure without exposing pairings, changing assignments or sending mail.
 
+- DRAW-05 (approved addition): Participant acknowledgement after reveal, owner-only progress, draw/reminder SMTP messages with group-specific magic links, manual reminders only for unconfirmed participants, 15-minute per-group cooldown. No tracking pixels, pair disclosure, or draw mutation.
+
 ## Experience
 - UX-01 Responsive mobile-first Blade UI, English and Greek including validation and emails, accessible keyboard and reduced-motion support. Christmas illustrations, original logo/favicon and gift reveal. No wishlist, no third-party tracking.
 - UX-02 Simple flow: email → confirmation → groups → create/add or close/draw → private reveal. Empty/error/loading states; no horizontal overflow at 320px.
