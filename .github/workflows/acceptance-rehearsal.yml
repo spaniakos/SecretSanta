@@ -1,0 +1,47 @@
+name: Acceptance rehearsal
+on:
+  push:
+    branches: [feature/v1-foundation]
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    services:
+      mailpit:
+        image: axllent/mailpit:v1.27
+        ports:
+          - 1025:1025
+          - 8025:8025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: composer install --no-dev --optimize-autoloader --no-interaction
+      - run: |
+          composer check-platform-reqs --no-dev
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test acceptance.spec.ts --project=desktop --trace=on
+        env:
+          ACCEPTANCE_REHEARSAL: '1'
+          APP_URL: http://127.0.0.1:8000
+          MAIL_MAILER: smtp
+          MAIL_HOST: 127.0.0.1
+          MAIL_PORT: 1025
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acceptance-browser-evidence
+          path: test-results/
+          retention-days: 7
