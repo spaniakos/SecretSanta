@@ -15,6 +15,7 @@ final class GroupController
     {
         $group = DB::table('groups')->find($id);
         abort_unless(is_object($group), 404);
+
         return $group;
     }
 
@@ -22,6 +23,7 @@ final class GroupController
     {
         $group = $this->group($id);
         abort_unless((int) $group->owner_id === (int) $request->user()->id, 403);
+
         return $group;
     }
 
@@ -29,9 +31,11 @@ final class GroupController
     {
         try {
             $links->send($user);
+
             return true;
         } catch (\Exception $e) {
             logger()->warning('Secret Santa notification failed');
+
             return false;
         }
     }
@@ -42,6 +46,7 @@ final class GroupController
         $groups = DB::table('groups')->where(function ($q) use ($uid) {
             $q->where('owner_id', $uid)->orWhereIn('id', DB::table('group_members')->select('group_id')->where('user_id', $uid));
         })->orderByDesc('id')->get();
+
         return view('groups.index', compact('groups'));
     }
 
@@ -52,124 +57,150 @@ final class GroupController
 
     public function store(Request $request)
     {
-        $data = $request->validate(['name'=>'required|string|max:150','description'=>'required|string|max:4000','budget'=>'nullable|numeric|min:0|max:99999999','exchange_date'=>'nullable|date','participate'=>'sometimes|boolean']);
+        $data = $request->validate(['name' => 'required|string|max:150', 'description' => 'required|string|max:4000', 'budget' => 'nullable|numeric|min:0|max:99999999', 'exchange_date' => 'nullable|date', 'participate' => 'sometimes|boolean']);
         $user = $request->user();
         $id = DB::transaction(function () use ($data, $user) {
-            $id = DB::table('groups')->insertGetId(['owner_id'=>$user->id,'name'=>$data['name'],'description'=>$data['description'],'budget'=>$data['budget'] ?? null,'exchange_date'=>$data['exchange_date'] ?? null,'created_at'=>now(),'updated_at'=>now()]);
+            $id = DB::table('groups')->insertGetId(['owner_id' => $user->id, 'name' => $data['name'], 'description' => $data['description'], 'budget' => $data['budget'] ?? null, 'exchange_date' => $data['exchange_date'] ?? null, 'created_at' => now(), 'updated_at' => now()]);
             if ($data['participate'] ?? true) {
-                DB::table('group_members')->insert(['group_id'=>$id,'user_id'=>$user->id,'name'=>$user->name ?? $user->email,'created_at'=>now(),'updated_at'=>now()]);
+                DB::table('group_members')->insert(['group_id' => $id, 'user_id' => $user->id, 'name' => $user->name ?? $user->email, 'created_at' => now(), 'updated_at' => now()]);
             }
+
             return $id;
         });
+
         return redirect('/groups/'.$id);
     }
 
     public function show(Request $request, int $id)
     {
         $group = $this->group($id);
-        $member = DB::table('group_members')->where('group_id',$id)->where('user_id',$request->user()->id)->first();
+        $member = DB::table('group_members')->where('group_id', $id)->where('user_id', $request->user()->id)->first();
         $isOwner = (int) $group->owner_id === (int) $request->user()->id;
-        abort_unless($isOwner || $member,403);
-        $members = DB::table('group_members')->where('group_id',$id)->select('id','name','invited_at')->get();
-        $revealed = $member ? DB::table('assignments')->where('group_id',$id)->where('giver_id',$member->id)->whereNotNull('revealed_at')->first() : null;
-        $recipient = $revealed ? DB::table('group_members')->where('group_id',$id)->where('id',$revealed->recipient_id)->value('name') : null;
-        return response()->view('groups.show',compact('group','member','isOwner','members','recipient'))->header('Cache-Control','private, no-store');
+        abort_unless($isOwner || $member, 403);
+        $members = DB::table('group_members')->where('group_id', $id)->select('id', 'name', 'invited_at')->get();
+        $revealed = $member ? DB::table('assignments')->where('group_id', $id)->where('giver_id', $member->id)->whereNotNull('revealed_at')->first() : null;
+        $recipient = $revealed ? DB::table('group_members')->where('group_id', $id)->where('id', $revealed->recipient_id)->value('name') : null;
+
+        return response()->view('groups.show', compact('group', 'member', 'isOwner', 'members', 'recipient'))->header('Cache-Control', 'private, no-store');
     }
 
     public function add(Request $request, int $id, MagicLinks $links)
     {
-        $this->owner($id,$request);
-        $data = $request->validate(['name'=>'required|string|max:150','email'=>'required|email|max:254']);
-        return $this->append($id,[$data],$links);
+        $this->owner($id, $request);
+        $data = $request->validate(['name' => 'required|string|max:150', 'email' => 'required|email|max:254']);
+
+        return $this->append($id, [$data], $links);
     }
 
     public function bulk(Request $request, int $id, MagicLinks $links)
     {
-        $this->owner($id,$request);
-        $data = $request->validate(['participants'=>'required|string|max:20000']);
+        $this->owner($id, $request);
+        $data = $request->validate(['participants' => 'required|string|max:20000']);
         $rows = [];
-        foreach (preg_split('/\\r\\n|\\r|\\n/',trim($data['participants'])) as $line) {
-            if (trim($line)==='') continue;
-            $parts = str_getcsv($line,',','"','');
-            if (count($parts)!==2) throw ValidationException::withMessages(['participants'=>__('Enter one name and email per line, separated by a comma.')]);
-            $rows[]=['name'=>trim($parts[0]),'email'=>strtolower(trim($parts[1]))];
+        foreach (preg_split('/\\r\\n|\\r|\\n/', trim($data['participants'])) as $line) {
+            if (trim($line) === '') {
+                continue;
+            }
+            $parts = str_getcsv($line, ',', '"', '');
+            if (count($parts) !== 2) {
+                throw ValidationException::withMessages(['participants' => __('Enter one name and email per line, separated by a comma.')]);
+            }
+            $rows[] = ['name' => trim($parts[0]), 'email' => strtolower(trim($parts[1]))];
         }
-        validator(['rows'=>$rows],['rows'=>'required|array|min:1|max:50','rows.*.name'=>'required|string|max:150','rows.*.email'=>'required|email|max:254|distinct'])->validate();
-        return $this->append($id,$rows,$links);
+        validator(['rows' => $rows], ['rows' => 'required|array|min:1|max:50', 'rows.*.name' => 'required|string|max:150', 'rows.*.email' => 'required|email|max:254|distinct'])->validate();
+
+        return $this->append($id, $rows, $links);
     }
 
     private function append(int $id, array $rows, MagicLinks $links)
     {
-        $users = DB::transaction(function () use ($id,$rows) {
-            DB::table('groups')->where('id',$id)->update(['updated_at'=>now()]);
-            abort_if($this->group($id)->closed_at,409);
-            $users=[];
+        $users = DB::transaction(function () use ($id, $rows) {
+            DB::table('groups')->where('id', $id)->update(['updated_at' => now()]);
+            abort_if($this->group($id)->closed_at, 409);
+            $users = [];
             foreach ($rows as $data) {
-                $email=strtolower(trim($data['email']));
-                $user=User::firstOrCreate(['email'=>$email],['name'=>$data['name']]);
-                if (DB::table('group_members')->where('group_id',$id)->where('user_id',$user->id)->exists()) {
-                    throw ValidationException::withMessages(['email'=>__('Participant already belongs to this group.')]);
+                $email = strtolower(trim($data['email']));
+                $user = User::firstOrCreate(['email' => $email], ['name' => $data['name']]);
+                if (DB::table('group_members')->where('group_id', $id)->where('user_id', $user->id)->exists()) {
+                    throw ValidationException::withMessages(['email' => __('Participant already belongs to this group.')]);
                 }
-                DB::table('group_members')->insert(['group_id'=>$id,'user_id'=>$user->id,'name'=>$data['name'],'created_at'=>now(),'updated_at'=>now()]);
-                $users[]=$user;
+                DB::table('group_members')->insert(['group_id' => $id, 'user_id' => $user->id, 'name' => $data['name'], 'created_at' => now(), 'updated_at' => now()]);
+                $users[] = $user;
             }
+
             return $users;
-        },3);
-        $failed=0;
+        }, 3);
+        $failed = 0;
         foreach ($users as $user) {
-            if ($this->notify($user,$links)) {
-                DB::table('group_members')->where('group_id',$id)->where('user_id',$user->id)->update(['invited_at'=>now()]);
+            if ($this->notify($user, $links)) {
+                DB::table('group_members')->where('group_id', $id)->where('user_id', $user->id)->update(['invited_at' => now()]);
             } else {
                 $failed++;
             }
         }
-        return redirect('/groups/'.$id)->with('status',$failed ? __('Participant added. Email delivery failed; retry the invitation.') : __('Invitation sent.'));
+
+        return redirect('/groups/'.$id)->with('status', $failed ? __('Participant added. Email delivery failed; retry the invitation.') : __('Invitation sent.'));
     }
 
     public function resend(Request $request, int $id, int $member, MagicLinks $links)
     {
-        $this->owner($id,$request);
-        $row = DB::table('group_members')->where('group_id',$id)->where('id',$member)->first();
-        abort_unless($row !== null,404);
-        $sent = $this->notify(User::findOrFail($row->user_id),$links);
-        if ($sent) DB::table('group_members')->where('id',$member)->update(['invited_at'=>now()]);
-        return redirect('/groups/'.$id)->with('status',$sent ? __('Invitation sent.') : __('Email delivery failed.'));
+        $this->owner($id, $request);
+        $row = DB::table('group_members')->where('group_id', $id)->where('id', $member)->first();
+        abort_unless($row !== null, 404);
+        $sent = $this->notify(User::findOrFail($row->user_id), $links);
+        if ($sent) {
+            DB::table('group_members')->where('id', $member)->update(['invited_at' => now()]);
+        }
+
+        return redirect('/groups/'.$id)->with('status', $sent ? __('Invitation sent.') : __('Email delivery failed.'));
     }
 
     public function close(Request $request, int $id, Draw $draw, MagicLinks $links)
     {
-        $this->owner($id,$request);
-        $users = DB::transaction(function () use ($id,$draw) {
+        $this->owner($id, $request);
+        $users = DB::transaction(function () use ($id, $draw) {
             // Conditional write serialises additions and closure on both databases.
-            $changed = DB::table('groups')->where('id',$id)->whereNull('closed_at')->update(['closed_at'=>now(),'updated_at'=>now()]);
-            if (!$changed) return [];
-            $members = DB::table('group_members')->where('group_id',$id)->get();
-            if ($members->count() < 3) throw ValidationException::withMessages(['members'=>__('At least three participants are required.')]);
-            foreach ($draw->assign($members->pluck('id')->map(fn ($id)=>(int)$id)->all()) as $giver=>$recipient) {
-                DB::table('assignments')->insert(['group_id'=>$id,'giver_id'=>$giver,'recipient_id'=>$recipient,'created_at'=>now(),'updated_at'=>now()]);
+            $changed = DB::table('groups')->where('id', $id)->whereNull('closed_at')->update(['closed_at' => now(), 'updated_at' => now()]);
+            if (! $changed) {
+                return [];
             }
+            $members = DB::table('group_members')->where('group_id', $id)->get();
+            if ($members->count() < 3) {
+                throw ValidationException::withMessages(['members' => __('At least three participants are required.')]);
+            }
+            foreach ($draw->assign($members->pluck('id')->map(fn ($id) => (int) $id)->all()) as $giver => $recipient) {
+                DB::table('assignments')->insert(['group_id' => $id, 'giver_id' => $giver, 'recipient_id' => $recipient, 'created_at' => now(), 'updated_at' => now()]);
+            }
+
             return $members->pluck('user_id')->all();
-        },3);
+        }, 3);
         $failed = 0;
-        foreach (User::whereIn('id',$users)->get() as $user) if (!$this->notify($user,$links)) $failed++;
-        return redirect('/groups/'.$id)->with('status',$failed ? __('Group closed. Some notifications failed; resend invitations.') : __('Group closed.'));
+        foreach (User::whereIn('id', $users)->get() as $user) {
+            if (! $this->notify($user, $links)) {
+                $failed++;
+            }
+        }
+
+        return redirect('/groups/'.$id)->with('status', $failed ? __('Group closed. Some notifications failed; resend invitations.') : __('Group closed.'));
     }
 
     public function reveal(Request $request, int $id)
     {
-        $member = DB::table('group_members')->where('group_id',$id)->where('user_id',$request->user()->id)->first();
-        abort_unless($member !== null,403);
-        $assignment = DB::table('assignments')->where('group_id',$id)->where('giver_id',$member->id);
-        abort_unless((clone $assignment)->exists(),409);
-        $assignment->whereNull('revealed_at')->update(['revealed_at'=>now()]);
+        $member = DB::table('group_members')->where('group_id', $id)->where('user_id', $request->user()->id)->first();
+        abort_unless($member !== null, 403);
+        $assignment = DB::table('assignments')->where('group_id', $id)->where('giver_id', $member->id);
+        abort_unless((clone $assignment)->exists(), 409);
+        $assignment->whereNull('revealed_at')->update(['revealed_at' => now()]);
+
         return redirect('/groups/'.$id);
     }
 
     public function archive(Request $request, int $id)
     {
-        $group = $this->owner($id,$request);
+        $group = $this->owner($id, $request);
         abort_unless($group->closed_at,409);
-        DB::table('groups')->where('id',$id)->whereNull('archived_at')->update(['archived_at'=>now()]);
+        DB::table('groups')->where('id',$id)->whereNull('archived_at')->update(['archived_at' => now()]);
+
         return redirect('/groups');
     }
 }

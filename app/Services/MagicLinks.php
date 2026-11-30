@@ -1,27 +1,40 @@
 <?php
+
 namespace App\Services;
-use App\Models\User;
+
 use App\Mail\MagicLinkMail;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-final class MagicLinks {
-    public function issue(User $user): string {
-        $token=bin2hex(random_bytes(32));
-        DB::table('magic_links')->insert(['user_id'=>$user->id,'token_hash'=>hash('sha256',$token),'expires_at'=>now()->addMinutes(30),'created_at'=>now(),'updated_at'=>now()]);
+
+final class MagicLinks
+{
+    public function issue(User $user): string
+    {
+        $token = bin2hex(random_bytes(32));
+        DB::table('magic_links')->insert(['user_id' => $user->id, 'token_hash' => hash('sha256', $token), 'expires_at' => now()->addMinutes(30), 'created_at' => now(), 'updated_at' => now()]);
+
         return $token;
     }
-    public function send(User $user): void {
+
+    public function send(User $user): void
+    {
         Mail::to($user->email)->send(new MagicLinkMail($this->issue($user)));
     }
-    public function consume(string $token): ?User {
+
+    public function consume(string $token): ?User
+    {
         return DB::transaction(function () use ($token) {
-            $query=DB::table('magic_links')->where('token_hash',hash('sha256',$token))->whereNull('consumed_at')->where('expires_at','>',now());
-            $link=(clone $query)->first();
-            if (!$link || $query->update(['consumed_at'=>now()])!==1) return null;
-            $user=User::findOrFail($link->user_id);
+            $query = DB::table('magic_links')->where('token_hash', hash('sha256', $token))->whereNull('consumed_at')->where('expires_at', '>', now());
+            $link = (clone $query)->first();
+            if (! $link || $query->update(['consumed_at' => now()]) !== 1) {
+                return null;
+            }
+            $user = User::findOrFail($link->user_id);
             $user->email_verified_at ??= now();
             $user->save();
+
             return $user;
-        },3);
+        }, 3);
     }
 }
