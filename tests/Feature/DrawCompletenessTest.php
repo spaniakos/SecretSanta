@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\MagicLinkMail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +33,13 @@ final class DrawCompletenessTest extends TestCase
         $this->post("/groups/$group/bulk", ['participants' => implode("\n", $rows)])->assertRedirect();
         $members = DB::table('group_members')->where('group_id', $group)->get();
         self::assertCount($size, $members);
+        Mail::fake();
         $this->post("/groups/$group/close")->assertRedirect();
+        Mail::assertSentCount($size);
+        foreach ($members as $member) {
+            $email = User::findOrFail($member->user_id)->email;
+            Mail::assertSent(MagicLinkMail::class, fn ($mail) => $mail->hasTo($email) && $mail->groupId === (int) $group && $mail->purpose === 'draw');
+        }
         $assignments = DB::table('assignments')->where('group_id', $group)->get();
         self::assertCount($size, $assignments);
         $ids = $members->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all();
@@ -46,9 +53,15 @@ final class DrawCompletenessTest extends TestCase
             $recipient = $members->firstWhere('id', $assignment->recipient_id);
             $this->actingAs(User::findOrFail($member->user_id))->post("/groups/$group/reveal")->assertRedirect();
             $this->get("/groups/$group")->assertOk()->assertViewHas('recipient', $recipient->name);
+            $this->post("/groups/$group/acknowledge")->assertRedirect();
         }
         self::assertSame($size, DB::table('assignments')->where('group_id', $group)->whereNotNull('revealed_at')->count());
+        self::assertSame($size, DB::table('assignments')->where('group_id', $group)->whereNotNull('confirmed_at')->count());
+        Mail::fake();
         $this->actingAs($owner)->post("/groups/$group/close")->assertRedirect();
+        $this->post("/groups/$group/verify")->assertRedirect();
+        $this->post("/groups/$group/remind")->assertRedirect();
+        Mail::assertNothingSent();
         self::assertEquals($assignments->pluck('recipient_id', 'giver_id')->all(), DB::table('assignments')->where('group_id', $group)->pluck('recipient_id', 'giver_id')->all());
     }
 }
