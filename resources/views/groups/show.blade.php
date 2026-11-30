@@ -28,6 +28,7 @@
 <label for="member_email">{{ __('Email') }}</label><input id="member_email" name="email" type="email" required autocomplete="off">
 <button>{{ __('Add and send invitation') }}</button>
 </form></section>
+<section class="panel"><details><summary>{{ __('Add multiple participants') }}</summary><form method="post" class="stack" action="{{ url('/groups/'.$group->id.'/bulk') }}">@csrf<label for="participants">{{ __('Enter one name and email per line, separated by a comma.') }}</label><textarea id="participants" name="participants" rows="5" required maxlength="20000" placeholder="Alex, alex@example.com">{{ old('participants') }}</textarea><button>{{ __('Add and send invitations') }}</button></form></details></section>
 <section class="panel closing"><h2>{{ __('Close group and draw names') }}</h2><p>{{ __('This is permanent. No participants can be added and assignments cannot be changed after closing.') }}</p>
 @if($members->count() < 3)<p>{{ __('At least three participants are required.') }}</p>@endif
 <form method="post" action="{{ url('/groups/'.$group->id.'/close') }}">@csrf<label class="check"><input type="checkbox" required> {{ __('I confirm that the group is final.') }}</label><button @disabled($members->count()<3)>{{ __('Close and draw') }}</button></form>

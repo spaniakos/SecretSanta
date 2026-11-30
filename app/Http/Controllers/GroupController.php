@@ -80,21 +80,50 @@ final class GroupController
     {
         $this->owner($id,$request);
         $data = $request->validate(['name'=>'required|string|max:150','email'=>'required|email|max:254']);
-        $email = strtolower(trim($data['email']));
-        $user = DB::transaction(function () use ($id,$data,$email) {
-            // Acquire a write lock before reading membership, including SQLite.
+        return $this->append($id,[$data],$links);
+    }
+
+    public function bulk(Request $request, int $id, MagicLinks $links)
+    {
+        $this->owner($id,$request);
+        $data = $request->validate(['participants'=>'required|string|max:20000']);
+        $rows = [];
+        foreach (preg_split('/\\r\\n|\\r|\\n/',trim($data['participants'])) as $line) {
+            if (trim($line)==='') continue;
+            $parts = str_getcsv($line,',','"','');
+            if (count($parts)!==2) throw ValidationException::withMessages(['participants'=>__('Enter one name and email per line, separated by a comma.')]);
+            $rows[]=['name'=>trim($parts[0]),'email'=>strtolower(trim($parts[1]))];
+        }
+        validator(['rows'=>$rows],['rows'=>'required|array|min:1|max:50','rows.*.name'=>'required|string|max:150','rows.*.email'=>'required|email|max:254|distinct'])->validate();
+        return $this->append($id,$rows,$links);
+    }
+
+    private function append(int $id, array $rows, MagicLinks $links)
+    {
+        $users = DB::transaction(function () use ($id,$rows) {
             DB::table('groups')->where('id',$id)->update(['updated_at'=>now()]);
             abort_if($this->group($id)->closed_at,409);
-            $user = User::firstOrCreate(['email'=>$email],['name'=>$data['name']]);
-            if (DB::table('group_members')->where('group_id',$id)->where('user_id',$user->id)->exists()) {
-                throw ValidationException::withMessages(['email'=>__('Participant already belongs to this group.')]);
+            $users=[];
+            foreach ($rows as $data) {
+                $email=strtolower(trim($data['email']));
+                $user=User::firstOrCreate(['email'=>$email],['name'=>$data['name']]);
+                if (DB::table('group_members')->where('group_id',$id)->where('user_id',$user->id)->exists()) {
+                    throw ValidationException::withMessages(['email'=>__('Participant already belongs to this group.')]);
+                }
+                DB::table('group_members')->insert(['group_id'=>$id,'user_id'=>$user->id,'name'=>$data['name'],'created_at'=>now(),'updated_at'=>now()]);
+                $users[]=$user;
             }
-            DB::table('group_members')->insert(['group_id'=>$id,'user_id'=>$user->id,'name'=>$data['name'],'created_at'=>now(),'updated_at'=>now()]);
-            return $user;
+            return $users;
         },3);
-        $sent = $this->notify($user,$links);
-        if ($sent) DB::table('group_members')->where('group_id',$id)->where('user_id',$user->id)->update(['invited_at'=>now()]);
-        return redirect('/groups/'.$id)->with('status',$sent ? __('Invitation sent.') : __('Participant added. Email delivery failed; retry the invitation.'));
+        $failed=0;
+        foreach ($users as $user) {
+            if ($this->notify($user,$links)) {
+                DB::table('group_members')->where('group_id',$id)->where('user_id',$user->id)->update(['invited_at'=>now()]);
+            } else {
+                $failed++;
+            }
+        }
+        return redirect('/groups/'.$id)->with('status',$failed ? __('Participant added. Email delivery failed; retry the invitation.') : __('Invitation sent.'));
     }
 
     public function resend(Request $request, int $id, int $member, MagicLinks $links)

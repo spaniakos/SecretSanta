@@ -59,5 +59,8 @@
   "Your Secret Santa magic link": "Ο σύνδεσμός σας για το Secret Santa",
   "Open your Christmas groups using this link:": "Ανοίξτε τις χριστουγεννιάτικες ομάδες σας με αυτόν τον σύνδεσμο:",
   "This link expires in 30 minutes.": "Ο σύνδεσμος λήγει σε 30 λεπτά.",
-  "Check your inbox for your magic link.": "Ελέγξτε τα εισερχόμενά σας για τον σύνδεσμο σύνδεσης."
+  "Check your inbox for your magic link.": "Ελέγξτε τα εισερχόμενά σας για τον σύνδεσμο σύνδεσης.",
+  "Add multiple participants": "Προσθήκη πολλών συμμετεχόντων",
+  "Enter one name and email per line, separated by a comma.": "Εισαγάγετε ένα όνομα και email ανά γραμμή, χωρισμένα με κόμμα.",
+  "Add and send invitations": "Προσθήκη και αποστολή προσκλήσεων"
 }
