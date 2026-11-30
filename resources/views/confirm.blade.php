@@ -1,1 +1,9 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Secret Santa</title><link rel="stylesheet" href="{{ asset('santa.css') }}"><main><h1>Secret Santa</h1><form method="post" action="{{ url('/login/'.$token) }}">@csrf<button>{{ __('Sign in') }}</button></form></main></html>
+@extends('layouts.santa')
+@section('title',__('Sign in'))
+@section('content')
+<section class="panel narrow">
+<img class="gift" src="{{ asset('images/gift.svg') }}" alt="" width="112" height="112">
+<h1>{{ __('Your magic link is ready.') }}</h1><p>{{ __('Confirm to securely open your Christmas groups.') }}</p>
+<form method="post" action="{{ url('/login/'.$token) }}">@csrf<button>{{ __('Sign in') }}</button></form>
+</section>
+@endsection
