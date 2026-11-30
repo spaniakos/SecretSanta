@@ -198,8 +198,8 @@ final class GroupController
     public function archive(Request $request, int $id)
     {
         $group = $this->owner($id, $request);
-        abort_unless($group->closed_at,409);
-        DB::table('groups')->where('id',$id)->whereNull('archived_at')->update(['archived_at' => now()]);
+        abort_unless($group->closed_at !== null, 409);
+        DB::table('groups')->where('id', $id)->whereNull('archived_at')->update(['archived_at' => now()]);
 
         return redirect('/groups');
     }
