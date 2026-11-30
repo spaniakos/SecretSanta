@@ -38,4 +38,23 @@ final class AuthTest extends TestCase {
         $this->assertDatabaseHas('magic_links',['token_hash'=>hash('sha256',$token)]);
         $this->assertDatabaseMissing('magic_links',['token_hash'=>$token]);
     }
+    public function test_auth_03_request_and_consumption_have_independent_ip_limits(): void {
+        Mail::fake();
+        for ($i=0; $i<5; $i++) {
+            $email="santa{$i}@example.com";
+            $this->post('/login',['email'=>$email])->assertRedirect();
+            $user=User::where('email',$email)->firstOrFail();
+            $token=app(MagicLinks::class)->issue($user);
+            $this->post('/login/'.$token)->assertRedirect('/groups');
+            $this->post('/logout')->assertRedirect('/');
+            $invite=User::create(['email'=>"invite{$i}@example.com"]);
+            $token=app(MagicLinks::class)->issue($invite);
+            $this->post('/login/'.$token)->assertRedirect('/groups');
+            $this->post('/logout')->assertRedirect('/');
+        }
+        for ($i=5; $i<10; $i++) {
+            $this->post('/login',['email'=>"santa{$i}@example.com"])->assertRedirect();
+        }
+        $this->post('/login',['email'=>'over-limit@example.com'])->assertStatus(429);
+    }
 }
