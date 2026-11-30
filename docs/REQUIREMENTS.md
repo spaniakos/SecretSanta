@@ -1,0 +1,35 @@
+# SecretSanta v1.0 — approved requirements
+
+Status: approved 2026-11-30. Changes require explicit requirement revisions; tests are the contract.
+
+## Authentication
+- AUTH-01 Email-only passwordless login, SMTP magic link; automatically register verified email. No passwords or alternative login.
+- AUTH-02 Cryptographically random hashed single-use tokens, 30 minute expiry; GET confirmation, POST consumption, atomic replay prevention, session rotation; 30-day session, logout.
+- AUTH-03 Generic login responses, IP/email throttling, CSRF, secure cookies in production, no token logging; invitation links use same mechanism.
+
+## Groups
+- GRP-01 Any authenticated user can create multiple groups and join multiple groups. Name and description required; optional budget and exchange date.
+- GRP-02 Owner optionally participates, enabled by default. Members have name and normalized unique email per group; invitations sent via SMTP; resend on failure/expiry; bulk entry supported.
+- GRP-03 Open groups allow append-only membership. No removal after creation. Only owner can add members or close group.
+- GRP-04 Close & draw is a single explicit owner action, requiring at least three unique participants, odd or even. Closure freezes group and membership permanently; no reopen, edit, add, remove, redraw. Archive is a separate visibility flag.
+- GRP-05 Members access only their own groups. Nonparticipating owner can manage but cannot see assignments.
+
+## Draw
+- DRAW-01 Secure random shuffled circular permutation, one giver and one receiver per person, no self assignment, no reciprocal pairs for >=3.
+- DRAW-02 Atomic transaction and concurrency-safe close, idempotent retries; database uniqueness on giver and recipient per group. Failed draw leaves group open with no assignments.
+- DRAW-03 Only giver can retrieve their own recipient, including organiser if participating; never disclose other assignments in views, responses or mail. Notify participants after commit; SMTP failure does not roll back draw; retry available.
+
+## Experience
+- UX-01 Responsive mobile-first Blade UI, English and Greek including validation and emails, accessible keyboard and reduced-motion support. Christmas illustrations, original logo/favicon and gift reveal. No wishlist, no third-party tracking.
+- UX-02 Simple flow: email → confirmation → groups → create/add or close/draw → private reveal. Empty/error/loading states; no horizontal overflow at 320px.
+
+## Platform
+- OPS-01 Laravel 13, PHP supported by Laravel 13, SQLite default and MySQL supported. Standard Composer/Artisan setup, SMTP via env, synchronous delivery; no mandatory Node, workers, Redis or custom install scripts.
+- OPS-02 AGPL-3.0; README deployment guide, HTTPS, writable storage, backup guidance. Never commit secrets.
+
+## Acceptance gates
+- TEST-01 Requirement-based TDD: failing test first, implement, green, refactor; no weakening tests to pass. Map tests to IDs.
+- TEST-02 Unit tests: odd/even sizes, minimum, duplicate rejection, randomness invariants, no self/reciprocal assignments.
+- TEST-03 Feature/integration tests: token expiry/replay/scanner GET/throttle, invitation and mail failure, membership authorization, multi-group isolation, owner optional, append-only, minimum, atomic closure, repeated/concurrent closure, privacy, localization, database constraints.
+- TEST-04 Browser E2E: full login/invitation/create/add/close/reveal/logout flow using test SMTP or mail capture; second user and unauthorized access; desktop and mobile 320/375/390px; keyboard and reduced motion; EN/EL.
+- TEST-05 Smoke tests: fresh install, migrations, landing, health, SMTP configuration, both database engines. CI runs unit, feature, smoke, E2E, Pint, static analysis and dependency audit; release only after verified green. Browser tooling is development/CI only.
