@@ -1,0 +1,33 @@
+<?php
+namespace App\Http\Controllers;
+use App\Models\User;
+use App\Services\MagicLinks;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+final class AuthController {
+    public function requestLink(Request $request, MagicLinks $links) {
+        $email=strtolower(trim($request->validate(['email'=>'required|email|max:254'])['email']));
+        $key='magic-email:'.hash('sha256',$email);
+        if (!RateLimiter::tooManyAttempts($key,3)) {
+            RateLimiter::hit($key,900);
+            try { $links->send(User::firstOrCreate(['email'=>$email])); }
+            catch (\Exception $e) { logger()->warning('Magic link delivery failed'); }
+        }
+        return redirect('/')->with('status',__('Check your inbox for your magic link.'));
+    }
+    public function confirm(string $token) {
+        return response()->view('confirm',['token'=>$token])->header('Referrer-Policy','no-referrer')->header('Cache-Control','no-store');
+    }
+    public function login(Request $request, string $token, MagicLinks $links) {
+        $user=$links->consume($token);
+        abort_unless($user,410);
+        Auth::login($user);
+        $request->session()->regenerate();
+        return redirect('/groups');
+    }
+    public function logout(Request $request) {
+        Auth::logout(); $request->session()->invalidate(); $request->session()->regenerateToken();
+        return redirect('/');
+    }
+}

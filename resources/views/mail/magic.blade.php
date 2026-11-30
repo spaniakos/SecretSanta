@@ -1,0 +1,1 @@
+<h1>Secret Santa</h1><p>{{ __('Open your Christmas groups using this link:') }}</p><p><a href="{{ url('/login/'.$token) }}">{{ __('Sign in') }}</a></p><p>{{ __('This link expires in 30 minutes.') }}</p>
