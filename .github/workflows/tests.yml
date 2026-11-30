@@ -43,6 +43,20 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: test
         run: vendor/bin/phpunit
+      - name: Concurrent operations on persistent database
+        env:
+          DB_CONNECTION: ${{ matrix.database }}
+          DB_DATABASE: ${{ matrix.database == 'sqlite' && format('{0}/database/database.sqlite', github.workspace) || 'santa' }}
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USERNAME: root
+          DB_PASSWORD: test
+          MAIL_MAILER: array
+          SESSION_DRIVER: array
+          CACHE_STORE: array
+        run: |
+          php artisan migrate:fresh --force
+          php tests/Concurrency/run.php
       - run: composer audit
   browser:
     runs-on: ubuntu-latest
