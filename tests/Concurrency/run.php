@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Services\MagicLinks;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
@@ -16,7 +17,7 @@ function ensure(bool $condition, string $message): void
     }
 }
 
-function race(int $owner, int $group, string $left, string $right): array
+function race(int $owner, int|string $group, string $left, string $right): array
 {
     $dir = sys_get_temp_dir().'/santa-'.bin2hex(random_bytes(12));
     mkdir($dir, 0700);
@@ -77,3 +78,9 @@ foreach (['close', 'add'] as $other) {
     ensure(count($memberIds) === ($other === 'add' && $results[1] === 'ok' ? 5 : 4), 'Unexpected membership count');
     echo "DRAW-02: close vs $other passed\n";
 }
+
+$token = $app->make(MagicLinks::class)->issue($owner);
+$results = race($owner->id, $token, 'consume', 'consume');
+sort($results);
+ensure($results === ['410', 'ok'], 'Concurrent token consumption must succeed exactly once');
+echo "AUTH-02: concurrent magic-link consumption passed\n";

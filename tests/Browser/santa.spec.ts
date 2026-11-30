@@ -43,6 +43,11 @@ test('TEST-04 full SMTP login, create, append, close, reveal and invitation jour
     await page.getByRole('button',{name:'Add and send invitation',exact:true}).click();
   }
   const invitation=await linkFor(request,alice);
+  const anonymous=await browser.newContext();
+  const outsider=await anonymous.newPage();
+  await outsider.goto(groupUrl);
+  await expect(outsider).toHaveURL(/\/$/);
+  await anonymous.close();
   await page.getByLabel('I confirm that the group is final.').check();
   await page.getByRole('button',{name:'Close and draw'}).click();
   await expect(page.getByRole('button',{name:'Add and send invitation',exact:true})).toHaveCount(0);

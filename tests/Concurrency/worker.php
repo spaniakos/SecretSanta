@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\GroupController;
 use App\Models\User;
+use App\Services\MagicLinks;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -25,6 +26,10 @@ while (! file_exists($start)) {
     usleep(1000);
 }
 try {
+    if ($operation === 'consume') {
+        echo $app->make(MagicLinks::class)->consume($groupId) ? 'ok' : '410';
+        exit;
+    }
     $app->call([GroupController::class, $operation], ['request' => $request, 'id' => (int) $groupId]);
     echo 'ok';
 } catch (HttpException $e) {
