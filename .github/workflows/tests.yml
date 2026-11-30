@@ -81,3 +81,37 @@ jobs:
         with:
           name: browser-failures
           path: test-results/
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
+      - name: Static analysis
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+      - name: Formatting
+        if: always()
+        run: vendor/bin/pint --test
+      - name: Export dependency locks and formatted source for review
+        if: always()
+        run: |
+          vendor/bin/pint
+          git diff > formatting.patch
+          npm install --package-lock-only --ignore-scripts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-review
+          path: |
+            formatting.patch
+            composer.lock
+            package-lock.json
