@@ -21,6 +21,7 @@ final class LocaleTest extends TestCase
     {
         $this->post('/locale/fr')->assertNotFound();
     }
+
     public function test_ux_01_greek_validation_and_email(): void
     {
         Mail::fake();

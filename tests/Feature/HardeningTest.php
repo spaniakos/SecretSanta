@@ -46,4 +46,40 @@ final class HardeningTest extends TestCase
         $this->get('/groups')->assertOk()->assertSee('Private B')->assertDontSee('Private A');
         $this->actingAs($a)->get('/groups')->assertOk()->assertSee('Private A')->assertDontSee('Private B');
     }
+
+    public function test_aud_03_individual_additions_are_rate_limited(): void
+    {
+        Mail::fake();
+        $owner = User::create(['email' => 'owner@example.com']);
+        $this->actingAs($owner)->post('/groups', ['name' => 'Party', 'description' => 'Christmas'])->assertRedirect();
+        $id = DB::table('groups')->value('id');
+        for ($i = 0; $i < 20; $i++) {
+            $this->post("/groups/$id/members", ['name' => "Member $i", 'email' => "member$i@example.com"])->assertRedirect();
+        }
+        $this->post("/groups/$id/members", ['name' => 'Excess', 'email' => 'excess@example.com'])->assertStatus(429);
+        $this->assertDatabaseCount('group_members', 21);
+    }
+
+    public function test_aud_06_owner_email_is_not_used_as_display_name(): void
+    {
+        $owner = User::create(['email' => 'private-owner@example.com']);
+        $this->actingAs($owner)->post('/groups', ['name' => 'Party', 'description' => 'Christmas', 'organiser_name' => 'Alex'])->assertRedirect();
+        $this->assertDatabaseHas('group_members', ['user_id' => $owner->id, 'name' => 'Alex']);
+        $id = DB::table('groups')->value('id');
+        $this->get("/groups/$id")->assertOk()->assertDontSee($owner->email);
+    }
+
+    public function test_aud_07_archived_groups_are_separate(): void
+    {
+        Mail::fake();
+        $owner = User::create(['email' => 'owner@example.com']);
+        $this->actingAs($owner)->post('/groups', ['name' => 'Old Party', 'description' => 'Christmas'])->assertRedirect();
+        $id = DB::table('groups')->value('id');
+        foreach (['Alice', 'Bob'] as $name) {
+            $this->post("/groups/$id/members", ['name' => $name, 'email' => strtolower($name).'@example.com'])->assertRedirect();
+        }
+        $this->post("/groups/$id/close")->assertRedirect();
+        $this->post("/groups/$id/archive")->assertRedirect();
+        $this->get('/groups')->assertOk()->assertViewHas('groups', fn ($groups) => $groups->isEmpty())->assertViewHas('archivedGroups', fn ($groups) => $groups->count() === 1);
+    }
 }
