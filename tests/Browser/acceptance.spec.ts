@@ -1,10 +1,10 @@
 import { test, expect, Page, APIRequestContext } from '@playwright/test';
 
-async function link(request: APIRequestContext, email: string) {
+async function link(request: APIRequestContext, email: string, subject?: string) {
   let result = '';
   await expect.poll(async () => {
     const data = await (await request.get('http://127.0.0.1:8025/api/v1/messages')).json();
-    const message = (data.messages ?? []).find((m:any) => m.To.some((t:any) => t.Address === email));
+    const message = (data.messages ?? []).find((m:any) => m.To.some((t:any) => t.Address === email) && (!subject || m.Subject === subject));
     if (!message) return false;
     const detail = await (await request.get('http://127.0.0.1:8025/api/v1/message/'+message.ID)).json();
     result = (detail.HTML ?? '').match(/https?:\/\/[^"\s<]+\/login\/[a-f0-9]{64}/)?.[0] ?? '';
@@ -52,20 +52,34 @@ test('Acceptance rehearsal: independent participants, odd/even draws, archive an
     await page.getByRole('button',{name:'Close and draw'}).click();
     await expect(page.getByRole('button',{name:'Add and send invitation',exact:true})).toHaveCount(0);
     await shot(title+'-closed');
+    await page.getByRole('button',{name:'Verify draw',exact:true}).click();
+    await expect(page.getByRole('status')).toContainText('Draw verified: all '+(names.length+1)+' participants');
+    await shot(title+'-integrity');
     await page.getByRole('button',{name:'Unwrap my recipient'}).click();
     const assignments = new Map<string,string>();
     assignments.set('Alex', (await page.locator('.recipient').innerText()).trim());
     await shot(title+'-reveal');
+    await page.getByRole('button',{name:'I confirm my participation'}).click();
+    await expect(page.getByRole('status')).toContainText('Participation confirmed.');
+    await shot(title+'-owner-confirmed');
     for (const name of names) {
       const guest = await browser.newContext();
       const p = await guest.newPage();
-      await p.goto(await link(request,address(name.toLowerCase())));
+      await p.goto(await link(request,address(name.toLowerCase()),'Your Secret Santa draw is ready'));
       await p.getByRole('button',{name:'Sign in',exact:true}).click();
-      await p.goto(url);
+      await expect(p).toHaveURL(url);
+      await expect(p.getByRole('heading',{name:'Participation status'})).toHaveCount(0);
+      await expect(p.getByRole('button',{name:'Verify draw'})).toHaveCount(0);
+      await expect(p.getByRole('button',{name:'Remind unconfirmed participants'})).toHaveCount(0);
       await expect(p.getByRole('button',{name:'Close and draw'})).toHaveCount(0);
       await expect(p.getByRole('button',{name:'Resend invitation'})).toHaveCount(0);
       await p.getByRole('button',{name:'Unwrap my recipient'}).click();
       assignments.set(name,(await p.locator('.recipient').innerText()).trim());
+      if (name !== names[names.length-1]) {
+        await p.getByRole('button',{name:'I confirm my participation'}).click();
+        await expect(p.getByRole('status')).toContainText('Participation confirmed.');
+      }
+      await p.screenshot({path:info.outputPath(title+'-'+name+'-participant.png'),fullPage:true});
       await guest.close();
     }
     expect(new Set(assignments.values())).toEqual(new Set(assignments.keys()));
@@ -73,6 +87,32 @@ test('Acceptance rehearsal: independent participants, odd/even draws, archive an
       expect(giver).not.toBe(recipient);
       expect(assignments.get(recipient)).not.toBe(giver);
     }
+    await page.reload();
+    await expect(page.getByText(names.length+' / '+(names.length+1)+' Confirmed participants')).toBeVisible();
+    await shot(title+'-pending');
+    const before = await (await request.get('http://127.0.0.1:8025/api/v1/messages')).json();
+    const beforeIds = new Set((before.messages ?? []).map((m:any)=>m.ID));
+    await page.getByRole('button',{name:'Remind unconfirmed participants'}).click();
+    await expect(page.getByRole('status')).toContainText('Reminders sent: 1. Failed: 0.');
+    const pending = names[names.length-1];
+    const reminder = await link(request,address(pending.toLowerCase()),'Please confirm your Secret Santa participation');
+    const after = await (await request.get('http://127.0.0.1:8025/api/v1/messages')).json();
+    const newMessages = (after.messages ?? []).filter((m:any)=>!beforeIds.has(m.ID));
+    expect(newMessages).toHaveLength(1);
+    expect(newMessages[0].To.map((t:any)=>t.Address)).toEqual([address(pending.toLowerCase())]);
+    await shot(title+'-reminder-sent');
+    const remaining = await browser.newContext();
+    const p = await remaining.newPage();
+    await p.goto(reminder);
+    await p.getByRole('button',{name:'Sign in',exact:true}).click();
+    await expect(p).toHaveURL(url);
+    await expect(p.locator('.recipient')).toHaveText(assignments.get(pending)!);
+    await p.getByRole('button',{name:'I confirm my participation'}).click();
+    await remaining.close();
+    await page.reload();
+    await expect(page.getByText((names.length+1)+' / '+(names.length+1)+' Confirmed participants')).toBeVisible();
+    await expect(page.getByRole('button',{name:'Remind unconfirmed participants'})).toBeDisabled();
+    await shot(title+'-all-confirmed');
     groups.push({url,names:[...names]});
   }
   await page.getByRole('button',{name:'Archive group'}).click();

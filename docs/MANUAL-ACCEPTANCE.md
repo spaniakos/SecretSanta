@@ -1,6 +1,6 @@
 # SecretSanta v1.0 — frozen manual acceptance protocol
 
-Use the exact commit containing this document after both CI workflows pass. Record its full SHA, environment, date, tester, and PASS/FAIL/BLOCKED for each test. Use disposable data only. Do not merge or publish a final release until every mandatory test passes.
+Use the exact approved candidate SHA after both standard CI workflows and the acceptance rehearsal pass (9/9 checks). Record its full SHA, environment, date, tester, and PASS/FAIL/BLOCKED for each test. Use disposable data only. Do not merge or publish a final release until every mandatory test passes.
 
 ## 1. Prepare a clean environment
 
@@ -109,9 +109,17 @@ Mark each test PASS only if the expected result occurs. Record exact reproductio
 | E07 | Reveal and revisit after logout/login | Same recipient |
 | E08 | Archive a closed group | Moves to archived section; remains accessible |
 | E09 | As organiser click Verify draw on closed and archived groups | Aggregate success with exact participant count, no pairings or changes |
-| E11 | Reveal then confirm in each participant profile | Confirmation persists; owner sees aggregate progress only |
-| E12 | Remind unconfirmed participants | Only pending participants receive new links; immediate repeat blocked |
 | E10 | As ordinary participant inspect same group | No Verify draw button; direct POST denied |
+| E11 | Reveal then explicitly confirm in each participant profile | Confirmation persists; owner sees status, not pairings |
+| E12 | Before all confirmations, remind unconfirmed participants | Only pending participants receive new links; immediate repeat blocked for 15 minutes |
+| E13 | Count draw-completion emails separately from invitations | Exactly one draw email per member; no extra emails when verifying or repeating closure |
+| E14 | Open draw email but do not confirm sign-in | No acknowledgement recorded |
+| E15 | Authenticate through draw email | Direct redirect to correct group; still unconfirmed |
+| E16 | Reveal recipient but do not acknowledge | Organiser sees Recipient revealed, not Confirmed |
+| E17 | Click I confirm my participation, revisit and repeat | Confirmed remains permanent; no changed assignment |
+| E18 | Open reminder as pending participant | Correct group and unchanged recipient; explicit confirmation still required |
+| E19 | Confirm every participant | N / N confirmed; reminder button disabled |
+| E20 | Inspect group as ordinary participant | No progress dashboard or reminder button |
 | F01 | Sign in as outsider; visit copied private group URL | 403; no group details |
 | F02 | Visit same URL without login | Redirect to login |
 | F03 | Reveal as owner and each participant in isolated profiles | One recipient each; no self or reciprocal pair, each recipient appears once |
@@ -180,7 +188,15 @@ APP_URL=http://127.0.0.1:8000 MAIL_MAILER=smtp MAIL_HOST=127.0.0.1 MAIL_PORT=102
 
 The CI concurrency runner seeds persistent data. Run only on a fresh isolated database configured for testing, never on a live installation.
 
-## 5. Acceptance record
+## 5. Real-server inner-circle trial
+
+After local checks, deploy the pinned candidate to an HTTPS staging subdomain with your actual SMTP provider. Use only consenting test participants. Create an odd and an even group, with at least one group containing a nonparticipating organiser if practical. Ask one participant to delay confirmation deliberately. Each person uses their own device and mailbox, checks the invitation and draw email, reveals privately, then confirms. Ask them to report usability issues without sharing their recipient or raw magic links.
+
+Record expected versus actual SMTP receipt counts and timestamps (SMTP acceptance is not proof of inbox delivery). Compare organiser progress with participants' actions, verify the draw, send one reminder, have the pending participant confirm, then verify all confirmed. Check spam folders and real delivery latency, mobile layout, and Greek/English flows. Retain only aggregate results and redacted screenshots. Do not use actual gift-exchange commitments until the trial is accepted.
+
+Browser evidence: download the acceptance-browser-evidence artifact from the candidate's Acceptance rehearsal run. Extract PNGs, videos and trace.zip. Open the trace at https://trace.playwright.dev/ or locally with npx playwright show-trace path/to/trace.zip. Evidence contains synthetic accounts only; never upload real participant traces publicly.
+
+## 6. Acceptance record
 
 - Candidate SHA:
 - CI run URLs:

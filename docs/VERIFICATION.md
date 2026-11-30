@@ -2,7 +2,8 @@
 
 ## Verified baseline
 
-Application revision: a1d3c38f9a070fbac486b82879f2dad1f15cfa45.
+Original audited revision: a1d3c38f9a070fbac486b82879f2dad1f15cfa45.
+Latest verified feature baseline: 319c2930d3c5e96839bc37f4aa17d1ca32d0ebbc (all three workflows passed: 46455722818, 46455709238, 46455709171). The updated browser evidence must pass on the final candidate SHA.
 Push and pull-request workflows passed:
 - https://github.com/spaniakos/SecretSanta/actions/runs/46452128133
 - https://github.com/spaniakos/SecretSanta/actions/runs/46452144355
@@ -21,11 +22,11 @@ Audit regression commit 1c18405 failed before implementation; corrective commit 
 | GRP-03 | GroupTest, BulkTest | Confirm absence of removal/edit actions |
 | GRP-04 | GroupTest, HardeningTest, Concurrency/run.php | Archive and closure confirmation |
 | GRP-05 | GroupTest, HardeningTest, PrivacyTest, Browser/santa.spec.ts | Authenticated outsider browser |
-| DRAW-01 | DrawTest | Odd/even groups |
+| DRAW-01 | DrawTest (100 iterations each size 3–40 and 101), DrawCompletenessTest (every size 3–40 on both databases) | Odd/even groups |
 | DRAW-02 | GroupTest, AssignmentIntegrityTest, Concurrency/run.php | No redraw |
 | DRAW-03 | PrivacyTest, HardeningTest, Browser/santa.spec.ts | Separate browser profiles |
 | DRAW-04 | DrawIntegrityCheckTest | Owner-only button, aggregate result and archived group verification |
-| DRAW-05 | ParticipationTest, DrawCompletenessTest | Confirm after reveal, remind pending participants |
+| DRAW-05 | ParticipationTest, DrawCompletenessTest, Browser/santa.spec.ts, Browser/acceptance.spec.ts | Real SMTP receipt and independent participant confirmation |
 | UX-01 | LocaleTest, Browser/santa.spec.ts | Full bilingual review, keyboard and reduced motion |
 | UX-02 | Browser/santa.spec.ts | Visual review and error states |
 | OPS-01 | SQLite/MySQL CI, SmokeTest, locked dependencies | Fresh production-only install |
