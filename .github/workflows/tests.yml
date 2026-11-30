@@ -115,3 +115,33 @@ jobs:
             formatting.patch
             composer.lock
             package-lock.json
+  apply-quality-fixes:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/v1-foundation'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/v1-foundation
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: composer install --no-interaction --prefer-dist
+      - run: |
+          vendor/bin/pint
+          npm install --package-lock-only --ignore-scripts
+          git add -u
+          git add -f composer.lock package-lock.json
+          git diff --cached --stat
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "style: apply Pint formatting and lock resolved dependencies"
+            git push origin HEAD:feature/v1-foundation
+          fi
