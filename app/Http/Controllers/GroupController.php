@@ -84,7 +84,7 @@ final class GroupController
         if ($member && $group->closed_at !== null) {
             DB::table('group_members')->where('id', $member->id)->whereNull('accessed_at')->update(['accessed_at' => now()]);
         }
-        $members = DB::table('group_members')->where('group_id', $id)->select('id', 'name', 'invited_at')->get();
+        $members = DB::table('group_members')->where('group_id', $id)->select('id', 'user_id', 'name', 'invited_at')->get();
         $progress = $isOwner && $group->closed_at !== null ? DB::table('group_members')->leftJoin('assignments', function ($join) {
             $join->on('assignments.giver_id', '=', 'group_members.id')->on('assignments.group_id', '=', 'group_members.group_id');
         })->where('group_members.group_id', $id)->select('group_members.name', 'group_members.notified_at', 'group_members.accessed_at', 'assignments.revealed_at', 'assignments.confirmed_at')->get() : collect();
@@ -135,6 +135,7 @@ final class GroupController
                     throw ValidationException::withMessages(['email' => __('Participant already belongs to this group.')]);
                 }
                 DB::table('group_members')->insert(['group_id' => $id, 'user_id' => $user->id, 'name' => $data['name'], 'created_at' => now(), 'updated_at' => now()]);
+                DB::table('group_bans')->where('group_id', $id)->where('user_id', $user->id)->delete();
                 $users[] = $user;
             }
 
@@ -270,6 +271,144 @@ final class GroupController
         }
 
         return redirect('/groups/'.$id)->with('status', __('Draw verified: all :count participants give and receive exactly once.', ['count' => count($members)]));
+    }
+
+    private function openLock(int $id): object
+    {
+        DB::table('groups')->where('id', $id)->update(['updated_at' => now()]);
+        $group = $this->group($id);
+        abort_if($group->closed_at !== null, 409);
+
+        return $group;
+    }
+
+    public function sharing(Request $request, int $id)
+    {
+        $this->owner($id, $request);
+        $data = $request->validate(['enabled' => 'required|boolean']);
+        $token = $data['enabled'] ? bin2hex(random_bytes(32)) : null;
+        DB::transaction(function () use ($id, $token) {
+            $this->openLock($id);
+            DB::table('groups')->where('id', $id)->update(['join_token_hash' => $token ? hash('sha256', $token) : null]);
+        }, 3);
+
+        return redirect('/groups/'.$id)->with('share_token', $token)->with('status', __('Sharing settings updated.'));
+    }
+
+    public function joinPage(Request $request, string $token)
+    {
+        $group = DB::table('groups')->where('join_token_hash', hash('sha256', $token))->first();
+        abort_unless($group !== null, 404);
+        if (! $request->user()) {
+            $request->session()->put('url.intended', url('/join/'.$token));
+
+            return redirect('/');
+        }
+        if ((int) $group->owner_id === (int) $request->user()->id || DB::table('group_members')->where('group_id', $group->id)->where('user_id', $request->user()->id)->exists()) {
+            return redirect('/groups/'.$group->id);
+        }
+        abort_if($group->closed_at !== null, 409);
+        abort_if(DB::table('group_bans')->where('group_id', $group->id)->where('user_id', $request->user()->id)->exists(), 403);
+
+        return response()->view('groups.join', ['group' => $group, 'token' => $token])->header('Cache-Control', 'private, no-store')->header('Referrer-Policy', 'no-referrer');
+    }
+
+    public function join(Request $request, string $token)
+    {
+        $data = $request->validate(['name' => 'required|string|max:150']);
+        $uid = $request->user()->id;
+        $hash = hash('sha256', $token);
+        $group = DB::table('groups')->where('join_token_hash', $hash)->first();
+        abort_unless($group !== null, 404);
+        DB::transaction(function () use ($group, $uid, $hash, $data) {
+            $current = $this->openLock($group->id);
+            abort_unless($current->join_token_hash === $hash, 404);
+            abort_if(DB::table('group_bans')->where('group_id', $group->id)->where('user_id', $uid)->exists(), 403);
+            if (! DB::table('group_members')->where('group_id', $group->id)->where('user_id', $uid)->exists()) {
+                DB::table('group_members')->insert(['group_id' => $group->id, 'user_id' => $uid, 'name' => $data['name'], 'created_at' => now(), 'updated_at' => now()]);
+            }
+        }, 3);
+
+        return redirect('/groups/'.$group->id);
+    }
+
+    public function edit(Request $request, int $id)
+    {
+        $this->owner($id, $request);
+        $data = $request->validate(['name' => 'required|string|max:150', 'description' => 'required|string|max:4000', 'budget' => 'nullable|numeric|min:0|max:99999999', 'exchange_date' => 'nullable|date']);
+        DB::transaction(function () use ($id, $data) {
+            $this->openLock($id);
+            DB::table('groups')->where('id', $id)->update($data);
+        }, 3);
+
+        return redirect('/groups/'.$id);
+    }
+
+    public function rename(Request $request, int $id, int $member)
+    {
+        $data = $request->validate(['name' => 'required|string|max:150']);
+        DB::transaction(function () use ($request, $id, $member, $data) {
+            $group = $this->openLock($id);
+            $row = DB::table('group_members')->where('group_id', $id)->where('id', $member)->first();
+            abort_unless($row !== null, 404);
+            abort_unless((int) $group->owner_id === (int) $request->user()->id || (int) $row->user_id === (int) $request->user()->id, 403);
+            DB::table('group_members')->where('id', $member)->update(['name' => $data['name']]);
+        }, 3);
+
+        return redirect('/groups/'.$id);
+    }
+
+    public function remove(Request $request, int $id, int $member)
+    {
+        $this->owner($id, $request);
+        DB::transaction(function () use ($id, $member) {
+            $group = $this->openLock($id);
+            $row = DB::table('group_members')->where('group_id', $id)->where('id', $member)->first();
+            abort_unless($row !== null, 404);
+            if ((int) $row->user_id !== (int) $group->owner_id) {
+                DB::table('group_bans')->insertOrIgnore(['group_id' => $id, 'user_id' => $row->user_id]);
+            }
+            DB::table('group_members')->where('id', $member)->delete();
+        }, 3);
+
+        return redirect('/groups/'.$id);
+    }
+
+    public function leave(Request $request, int $id)
+    {
+        DB::transaction(function () use ($request, $id) {
+            $this->openLock($id);
+            abort_unless(DB::table('group_members')->where('group_id', $id)->where('user_id', $request->user()->id)->delete() === 1, 403);
+        }, 3);
+
+        return redirect('/groups');
+    }
+
+    public function participate(Request $request, int $id)
+    {
+        $this->owner($id, $request);
+        $data = $request->validate(['name' => 'required|string|max:150']);
+        DB::transaction(function () use ($request, $id, $data) {
+            $this->openLock($id);
+            DB::table('group_members')->insertOrIgnore(['group_id' => $id, 'user_id' => $request->user()->id, 'name' => $data['name'], 'created_at' => now(), 'updated_at' => now()]);
+        }, 3);
+
+        return redirect('/groups/'.$id);
+    }
+
+    public function delete(Request $request, int $id)
+    {
+        $this->owner($id, $request);
+        $request->validate(['confirm' => 'accepted']);
+        DB::transaction(function () use ($id) {
+            $this->openLock($id);
+            DB::table('group_bans')->where('group_id', $id)->delete();
+            DB::table('group_members')->where('group_id', $id)->delete();
+            DB::table('magic_links')->where('group_id', $id)->delete();
+            DB::table('groups')->where('id', $id)->delete();
+        }, 3);
+
+        return redirect('/groups');
     }
 
     public function archive(Request $request, int $id)

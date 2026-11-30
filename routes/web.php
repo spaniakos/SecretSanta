@@ -10,7 +10,16 @@ Route::post('/login', [AuthController::class, 'requestLink'])->middleware('throt
 Route::get('/login/{token}', [AuthController::class, 'confirm'])->where('token', '[a-f0-9]{64}');
 Route::post('/login/{token}', [AuthController::class, 'login'])->where('token', '[a-f0-9]{64}')->middleware('throttle:20,1,magic-consume:');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth');
+Route::get('/join/{token}', [GroupController::class, 'joinPage'])->where('token', '[a-f0-9]{64}')->middleware('throttle:30,1,join-page:');
 Route::middleware('auth')->group(function () {
+    Route::post('/join/{token}', [GroupController::class, 'join'])->where('token', '[a-f0-9]{64}')->middleware('throttle:10,1,join-post:');
+    Route::post('/groups/{id}/sharing', [GroupController::class, 'sharing'])->whereNumber('id');
+    Route::post('/groups/{id}/edit', [GroupController::class, 'edit'])->whereNumber('id');
+    Route::post('/groups/{id}/delete', [GroupController::class, 'delete'])->whereNumber('id');
+    Route::post('/groups/{id}/leave', [GroupController::class, 'leave'])->whereNumber('id');
+    Route::post('/groups/{id}/participate', [GroupController::class, 'participate'])->whereNumber('id');
+    Route::post('/groups/{id}/members/{member}/name', [GroupController::class, 'rename'])->whereNumber('id')->whereNumber('member');
+    Route::post('/groups/{id}/members/{member}/remove', [GroupController::class, 'remove'])->whereNumber('id')->whereNumber('member');
     Route::get('/groups', [GroupController::class, 'index']);
     Route::get('/groups/create', [GroupController::class, 'create']);
     Route::post('/groups', [GroupController::class, 'store']);

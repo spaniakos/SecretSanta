@@ -7,6 +7,15 @@
 <h1>{{ $group->name }}</h1><p class="description">{{ $group->description }}</p>
 <div class="meta"><span>{{ __('Participants') }}: {{ $members->count() }}</span>@if($group->budget !== null)<span>{{ __('Gift budget') }}: €{{ number_format($group->budget,2) }}</span>@endif @if($group->exchange_date)<span>{{ __('Exchange date') }}: {{ $group->exchange_date }}</span>@endif</div>
 </section>
+@if($isOwner)
+<section class="panel"><h2>{{ __('Share group link') }}</h2><label for="access_link">{{ __('Existing participant access link') }}</label><input id="access_link" readonly value="{{ url('/groups/'.$group->id) }}">
+@if(!$group->closed_at)
+<p>{{ __('Self-registration is disabled by default. Generate a new link to enable it. Previously generated links are revoked.') }}</p>
+@if(session('share_token'))<label for="join_link">{{ __('Group invitation link') }}</label><input id="join_link" readonly value="{{ url('/join/'.session('share_token')) }}"><p>{{ __('Copy this link now; it is shown only once.') }}</p>@endif
+<form method="post" action="{{ url('/groups/'.$group->id.'/sharing') }}">@csrf<button name="enabled" value="1">{{ __('Generate invitation link') }}</button><button class="subtle" name="enabled" value="0">{{ __('Disable registration') }}</button></form>
+@endif
+</section>
+@endif
 @if($isOwner && $group->closed_at)
 <section class="panel"><h2>{{ __('Draw integrity') }}</h2><p>{{ __('Check that every participant gives and receives exactly once, without revealing any assignments.') }}</p><form method="post" action="{{ url('/groups/'.$group->id.'/verify') }}">@csrf<button class="subtle">{{ __('Verify draw') }}</button></form></section>
 @endif
@@ -31,9 +40,23 @@
 @endif
 <section class="panel"><h2>{{ __('Participants') }}</h2>
 <ul class="members">@forelse($members as $person)<li><span>{{ $person->name }}</span>
+@if(!$group->closed_at && ($isOwner || ($member && $member->id == $person->id)))
+<form method="post" action="{{ url('/groups/'.$group->id.'/members/'.$person->id.'/name') }}">@csrf<label for="rename-{{ $person->id }}">{{ __('Edit display name') }}</label><input id="rename-{{ $person->id }}" name="name" value="{{ $person->name }}" required><button class="subtle">{{ __('Save changes') }}</button></form>
+@endif
+@if($isOwner && !$group->closed_at)<form method="post" action="{{ url('/groups/'.$group->id.'/members/'.$person->id.'/remove') }}">@csrf<button class="subtle">{{ __('Remove participant') }}</button></form>@endif
 @if($isOwner)<form method="post" action="{{ url('/groups/'.$group->id.'/members/'.$person->id.'/resend') }}">@csrf<button class="subtle">{{ __('Resend invitation') }}</button></form>@endif</li>
 @empty<li>{{ __('No participants yet') }}</li>@endforelse</ul></section>
+@if(!$group->closed_at && $member)
+<section class="panel"><form method="post" action="{{ url('/groups/'.$group->id.'/leave') }}">@csrf<button class="subtle">{{ __('Leave gift exchange') }}</button></form></section>
+@endif
 @if($isOwner && !$group->closed_at)
+<section class="panel"><details><summary>{{ __('Edit group') }}</summary><form method="post" class="stack" action="{{ url('/groups/'.$group->id.'/edit') }}">@csrf
+<label for="edit_name">{{ __('Group name') }}</label><input id="edit_name" name="name" required value="{{ $group->name }}">
+<label for="edit_description">{{ __('Description') }}</label><textarea id="edit_description" name="description" required>{{ $group->description }}</textarea>
+<label for="edit_budget">{{ __('Gift budget (EUR, optional)') }}</label><input id="edit_budget" type="number" step=".01" min="0" name="budget" value="{{ $group->budget }}">
+<label for="edit_date">{{ __('Exchange date (optional)') }}</label><input id="edit_date" type="date" name="exchange_date" value="{{ $group->exchange_date }}"><button>{{ __('Save changes') }}</button></form></details>
+@if(!$member)<form method="post" class="stack" action="{{ url('/groups/'.$group->id.'/participate') }}">@csrf<label for="owner_join_name">{{ __('Your display name (if participating)') }}</label><input id="owner_join_name" name="name" required><button>{{ __('Join gift exchange') }}</button></form>@endif
+<details><summary>{{ __('Delete open group') }}</summary><form method="post" action="{{ url('/groups/'.$group->id.'/delete') }}">@csrf<label class="check"><input type="checkbox" name="confirm" value="1" required>{{ __('I confirm permanent deletion.') }}</label><button>{{ __('Delete open group') }}</button></form></details></section>
 <section class="panel"><h2>{{ __('Add a participant') }}</h2><form class="stack" method="post" action="{{ url('/groups/'.$group->id.'/members') }}">@csrf
 <label for="member_name">{{ __('Name') }}</label><input id="member_name" name="name" required maxlength="150" autocomplete="off">
 <label for="member_email">{{ __('Email') }}</label><input id="member_email" name="email" type="email" required autocomplete="off">

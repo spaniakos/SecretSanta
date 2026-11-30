@@ -85,5 +85,22 @@
   "Your Secret Santa draw is ready": "Η κλήρωση του Secret Santa είναι έτοιμη",
   "Please confirm your Secret Santa participation": "Επιβεβαιώστε τη συμμετοχή σας στο Secret Santa",
   "Your recipient is ready. Sign in, reveal your recipient and confirm your participation.": "Ο παραλήπτης σας είναι έτοιμος. Συνδεθείτε, αποκαλύψτε τον παραλήπτη και επιβεβαιώστε τη συμμετοχή σας.",
-  "Reveal my recipient": "Αποκάλυψη του παραλήπτη μου"
+  "Reveal my recipient": "Αποκάλυψη του παραλήπτη μου",
+  "Sharing settings updated.": "Οι ρυθμίσεις κοινοποίησης ενημερώθηκαν.",
+  "Share group link": "Κοινοποίηση συνδέσμου ομάδας",
+  "Existing participant access link": "Σύνδεσμος πρόσβασης συμμετεχόντων",
+  "Self-registration is disabled by default. Generate a new link to enable it. Previously generated links are revoked.": "Η αυτοεγγραφή είναι αρχικά απενεργοποιημένη. Δημιουργήστε νέο σύνδεσμο για ενεργοποίηση. Οι προηγούμενοι σύνδεσμοι ακυρώνονται.",
+  "Group invitation link": "Σύνδεσμος πρόσκλησης ομάδας",
+  "Copy this link now; it is shown only once.": "Αντιγράψτε τον σύνδεσμο τώρα· εμφανίζεται μόνο μία φορά.",
+  "Generate invitation link": "Δημιουργία συνδέσμου πρόσκλησης",
+  "Disable registration": "Απενεργοποίηση εγγραφών",
+  "Join group": "Συμμετοχή στην ομάδα",
+  "Leave gift exchange": "Αποχώρηση από την ανταλλαγή δώρων",
+  "Edit group": "Επεξεργασία ομάδας",
+  "Save changes": "Αποθήκευση αλλαγών",
+  "Join gift exchange": "Συμμετοχή στην ανταλλαγή δώρων",
+  "Delete open group": "Διαγραφή ανοιχτής ομάδας",
+  "I confirm permanent deletion.": "Επιβεβαιώνω την οριστική διαγραφή.",
+  "Edit display name": "Επεξεργασία ονόματος",
+  "Remove participant": "Αφαίρεση συμμετέχοντα"
 }

@@ -10,9 +10,12 @@ Status: approved 2026-11-30. Changes require explicit requirement revisions; tes
 ## Groups
 - GRP-01 Any authenticated user can create multiple groups and join multiple groups. Name and description required; optional budget and exchange date.
 - GRP-02 Owner optionally participates, enabled by default. Members have name and normalized unique email per group; invitations sent via SMTP; resend on failure/expiry; bulk entry supported.
-- GRP-03 Open groups allow append-only membership. No removal after creation. Only owner can add members or close group.
+- GRP-03 Revised: open groups permit owner-managed additions/removals, optional self-registration, and voluntary departure; only owner can close.
 - GRP-04 Close & draw is a single explicit owner action, requiring at least three unique participants, odd or even. Closure freezes group and membership permanently; no reopen, edit, add, remove, redraw. Archive is a separate visibility flag.
 - GRP-05 Members access only their own groups. Nonparticipating owner can manage but cannot see assignments.
+
+- GRP-06 Optional self-registration disabled by default. Owner generates/revokes hashed 256-bit invitation tokens; email authentication and explicit join required; removed members blocked unless owner explicitly adds them. Existing members retain access after closure. Preserve intended group destination after login.
+- GRP-07 Open-only editing of group details and display names, owner participation changes, confirmed deletion of open groups. Serialize mutations with closure; permanently reject changes after draw.
 
 ## Draw
 - DRAW-01 Secure random shuffled circular permutation, one giver and one receiver per person, no self assignment, no reciprocal pairs for >=3.
@@ -34,6 +37,6 @@ Status: approved 2026-11-30. Changes require explicit requirement revisions; tes
 ## Acceptance gates
 - TEST-01 Requirement-based TDD: failing test first, implement, green, refactor; no weakening tests to pass. Map tests to IDs.
 - TEST-02 Unit tests: odd/even sizes, minimum, duplicate rejection, randomness invariants, no self/reciprocal assignments.
-- TEST-03 Feature/integration tests: token expiry/replay/scanner GET/throttle, invitation and mail failure, membership authorization, multi-group isolation, owner optional, append-only, minimum, atomic closure, repeated/concurrent closure, privacy, localization, database constraints.
+- TEST-03 Feature/integration tests: token expiry/replay/scanner GET/throttle, invitation and mail failure, membership authorization, multi-group isolation, owner optional, open membership lifecycle, minimum, atomic closure, repeated/concurrent closure, privacy, localization, database constraints.
 - TEST-04 Browser E2E: full login/invitation/create/add/close/reveal/logout flow using test SMTP or mail capture; second user and unauthorized access; desktop and mobile 320/375/390px; keyboard and reduced motion; EN/EL.
 - TEST-05 Smoke tests: fresh install, migrations, landing, health, SMTP configuration, both database engines. CI runs unit, feature, smoke, E2E, Pint, static analysis and dependency audit; release only after verified green. Browser tooling is development/CI only.

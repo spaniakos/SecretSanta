@@ -19,7 +19,9 @@ Audit regression commit 1c18405 failed before implementation; corrective commit 
 | AUTH-03 | AuthTest, HardeningTest, route middleware | HTTPS cookies, CSRF, all proxy log sinks |
 | GRP-01 | GroupTest, HardeningTest, Browser/santa.spec.ts | Optional budget/date, multiple groups |
 | GRP-02 | BulkTest, GroupTest, HardeningTest, Browser/santa.spec.ts | Invitations and recovery |
-| GRP-03 | GroupTest, BulkTest | Confirm absence of removal/edit actions |
+| GRP-03 | GroupTest, BulkTest, OpenGroupTest | Verify open management and locked immutability |
+| GRP-06 | OpenGroupTest | Share and self-register with real mailbox |
+| GRP-07 | OpenGroupTest | Open group edits, leave, removal and deletion |
 | GRP-04 | GroupTest, HardeningTest, Concurrency/run.php | Archive and closure confirmation |
 | GRP-05 | GroupTest, HardeningTest, PrivacyTest, Browser/santa.spec.ts | Authenticated outsider browser |
 | DRAW-01 | DrawTest (100 iterations each size 3–40 and 101), DrawCompletenessTest (every size 3–40 on both databases) | Odd/even groups |

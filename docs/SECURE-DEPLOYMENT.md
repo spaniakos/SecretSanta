@@ -4,13 +4,13 @@ Use HTTPS, APP_ENV=production, APP_DEBUG=false, SESSION_SECURE_COOKIE=true, and 
 
 ## Access logs
 
-Magic links contain a single-use credential in /login/<token>. Never log this path with its token, the request body, query string, Referer, cookies or authentication headers. Configure all upstream proxies and monitoring services similarly.
+Group invitation URLs also contain bearer registration credentials; redact /join/ tokens across all log sinks. Magic links contain a single-use credential in /login/<token>. Never log this path with its token, the request body, query string, Referer, cookies or authentication headers. Configure all upstream proxies and monitoring services similarly.
 
 For Nginx, in the http context:
 
 ```nginx
 map $uri $santa_safe_uri {
-    ~^/login/[^/]+$ /login/[redacted];
+    ~^/(login|join)/[^/]+$ /login/[redacted];
     default $uri;
 }
 log_format santa_safe '$remote_addr $request_method $santa_safe_uri $status';
@@ -22,7 +22,7 @@ In the HTTPS server block use:
 access_log /var/log/nginx/santa-access.log santa_safe;
 ```
 
-Disable any inherited alternate access-log formats that capture the original request URI. Nginx error logs can also contain request URLs: restrict access and configure secure retention and redaction, or disable error logging for the token endpoint. For Apache, exclude /login/ token paths from CustomLog using SetEnvIf Request_URI "^/login/[^/]+$" santa_secret and env=!santa_secret. Ensure no additional access log captures the URL.
+Disable any inherited alternate access-log formats that capture the original request URI. Nginx error logs can also contain request URLs: restrict access and configure secure retention and redaction, or disable error logging for the token endpoint. For Apache, exclude /login/ token paths from CustomLog using SetEnvIf Request_URI "^/(login|join)/[^/]+$" santa_secret and env=!santa_secret. Ensure no additional access log captures the URL.
 
 Use test credentials only when checking logs. Review all log sinks after requesting, opening and consuming a test link. The token must not appear. This is deployment-dependent; application tests cannot certify the behaviour of an arbitrary proxy.
 

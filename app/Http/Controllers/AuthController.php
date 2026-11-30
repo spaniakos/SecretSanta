@@ -40,7 +40,7 @@ final class AuthController
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect($groupId !== null && DB::table('group_members')->where('group_id', $groupId)->where('user_id', $user->id)->exists() ? '/groups/'.$groupId : '/groups');
+        return redirect()->intended($groupId !== null && DB::table('group_members')->where('group_id', $groupId)->where('user_id', $user->id)->exists() ? '/groups/'.$groupId : '/groups');
     }
 
     public function logout(Request $request)

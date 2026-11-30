@@ -99,6 +99,15 @@ Mark each test PASS only if the expected result occurs. Record exact reproductio
 | D05 | Submit malformed CSV line | Rejected, no additions |
 | D06 | Resend Alice invitation | New link arrives |
 | D07 | Open participant invitation in separate profile | Correct account and relevant groups |
+| D09 | Enable sharing, copy generated URL, open in new profile and authenticate | Explicit join page, no automatic membership |
+| D10 | Join with name, repeat join | Exactly one membership |
+| D11 | Remove participant and retry link | Denied until owner manually re-adds |
+| D12 | Regenerate link, try old link | Old link rejected |
+| D13 | Disable registration | Link revoked; existing members retain access |
+| D14 | Edit group and member name; participant leaves; owner opts out and back in | Changes allowed only while open |
+| D15 | Delete disposable open group with confirmation | Group removed; closed group cannot be deleted |
+| D16 | Share regular group URL with existing participant without session | Magic login returns to original group |
+| D17 | Open invitation after closure as member and outsider | Existing member redirected; outsider denied |
 | D08 | As participant inspect group controls | No add, resend, close, archive or removal controls |
 | E01 | Attempt close Observer Party with fewer than three members | Close unavailable or rejected |
 | E02 | Close Odd Party after checking confirmation | Exactly three participants; group closed |
