@@ -1,8 +1,20 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\GroupController;
 Route::view('/', 'welcome')->name('login');
 Route::post('/login',[AuthController::class,'requestLink'])->middleware('throttle:10,1');
 Route::get('/login/{token}',[AuthController::class,'confirm'])->where('token','[a-f0-9]{64}');
 Route::post('/login/{token}',[AuthController::class,'login'])->where('token','[a-f0-9]{64}')->middleware('throttle:20,1');
 Route::post('/logout',[AuthController::class,'logout'])->middleware('auth');
+Route::middleware('auth')->group(function () {
+    Route::get('/groups',[GroupController::class,'index']);
+    Route::get('/groups/create',[GroupController::class,'create']);
+    Route::post('/groups',[GroupController::class,'store']);
+    Route::get('/groups/{id}',[GroupController::class,'show'])->whereNumber('id');
+    Route::post('/groups/{id}/members',[GroupController::class,'add'])->whereNumber('id');
+    Route::post('/groups/{id}/members/{member}/resend',[GroupController::class,'resend'])->whereNumber('id')->whereNumber('member')->middleware('throttle:10,1');
+    Route::post('/groups/{id}/close',[GroupController::class,'close'])->whereNumber('id');
+    Route::post('/groups/{id}/reveal',[GroupController::class,'reveal'])->whereNumber('id');
+    Route::post('/groups/{id}/archive',[GroupController::class,'archive'])->whereNumber('id');
+});
