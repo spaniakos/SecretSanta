@@ -15,7 +15,7 @@ final class Draw
             throw new InvalidArgumentException('At least three unique participants are required.');
         }
 
-        $ids = array_values($participants);
+        $ids = $participants;
         for ($i = count($ids) - 1; $i > 0; $i--) {
             $j = random_int(0, $i);
             [$ids[$i], $ids[$j]] = [$ids[$j], $ids[$i]];

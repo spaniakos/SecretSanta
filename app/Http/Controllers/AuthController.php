@@ -21,7 +21,7 @@ final class AuthController {
     }
     public function login(Request $request, string $token, MagicLinks $links) {
         $user=$links->consume($token);
-        abort_unless($user,410);
+        abort_unless($user !== null,410);
         Auth::login($user);
         $request->session()->regenerate();
         return redirect('/groups');

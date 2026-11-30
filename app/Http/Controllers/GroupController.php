@@ -14,7 +14,7 @@ final class GroupController
     private function group(int $id): object
     {
         $group = DB::table('groups')->find($id);
-        abort_unless($group, 404);
+        abort_unless(is_object($group), 404);
         return $group;
     }
 
@@ -130,7 +130,7 @@ final class GroupController
     {
         $this->owner($id,$request);
         $row = DB::table('group_members')->where('group_id',$id)->where('id',$member)->first();
-        abort_unless($row,404);
+        abort_unless($row !== null,404);
         $sent = $this->notify(User::findOrFail($row->user_id),$links);
         if ($sent) DB::table('group_members')->where('id',$member)->update(['invited_at'=>now()]);
         return redirect('/groups/'.$id)->with('status',$sent ? __('Invitation sent.') : __('Email delivery failed.'));
@@ -158,7 +158,7 @@ final class GroupController
     public function reveal(Request $request, int $id)
     {
         $member = DB::table('group_members')->where('group_id',$id)->where('user_id',$request->user()->id)->first();
-        abort_unless($member,403);
+        abort_unless($member !== null,403);
         $assignment = DB::table('assignments')->where('group_id',$id)->where('giver_id',$member->id);
         abort_unless((clone $assignment)->exists(),409);
         $assignment->whereNull('revealed_at')->update(['revealed_at'=>now()]);
