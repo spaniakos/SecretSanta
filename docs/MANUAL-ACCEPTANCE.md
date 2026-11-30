@@ -169,7 +169,7 @@ Deploy a staging HTTPS instance following README and SECURE-DEPLOYMENT.md. Set A
 | I02 | Backup and restore to separate instance | Integrity and persistence confirmed |
 | I03 | Inspect session cookie in browser developer tools on HTTPS | Secure, HttpOnly, SameSite=Lax (or stricter compatible value) |
 | I04 | Submit a POST without CSRF token from a clean test client | Rejected (normally 419 or 403) |
-| I05 | Request/open/consume a disposable magic link; inspect all web/proxy/APM/error logs | Raw token absent; record deployment config and evidence |
+| I05 | Request/open/consume a disposable magic link and invitation URL; inspect all web/proxy/APM/error logs | Raw token absent; record deployment config and evidence |
 | I06 | Inspect web root configuration; request /.env and /database/database.sqlite | No sensitive file served |
 | I07 | Request a link using staging SMTP and complete login | Real delivery works |
 | I08 | Stop application and restart with production caches | Health and login/draw persist |
@@ -199,7 +199,7 @@ The CI concurrency runner seeds persistent data. Run only on a fresh isolated da
 
 ## 5. Real-server inner-circle trial
 
-After local checks, deploy the pinned candidate to an HTTPS staging subdomain with your actual SMTP provider. Use only consenting test participants. Create an odd and an even group, with at least one group containing a nonparticipating organiser if practical. Ask one participant to delay confirmation deliberately. Each person uses their own device and mailbox, checks the invitation and draw email, reveals privately, then confirms. Ask them to report usability issues without sharing their recipient or raw magic links.
+After local checks, deploy the pinned candidate to an HTTPS staging subdomain with your actual SMTP provider. Use only consenting test participants. Create an odd and an even group, with at least one group containing a nonparticipating organiser if practical. Ask one participant to delay confirmation deliberately. Share the registration URL through your usual group chat. Test one self-registration, one removal and blocked rejoin, and one existing participant accessing the group through its regular URL. Each person uses their own device and mailbox, checks the invitation and draw email, reveals privately, then confirms. Ask them to report usability issues without sharing their recipient or raw magic links.
 
 Record expected versus actual SMTP receipt counts and timestamps (SMTP acceptance is not proof of inbox delivery). Compare organiser progress with participants' actions, verify the draw, send one reminder, have the pending participant confirm, then verify all confirmed. Check spam folders and real delivery latency, mobile layout, and Greek/English flows. Retain only aggregate results and redacted screenshots. Do not use actual gift-exchange commitments until the trial is accepted.
 

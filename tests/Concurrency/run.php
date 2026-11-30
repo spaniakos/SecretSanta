@@ -59,10 +59,14 @@ $members = [$owner->id];
 foreach (range(1, 3) as $i) {
     $members[] = User::create(['email' => "race-$i@example.com"])->id;
 }
-foreach (['close', 'add'] as $other) {
+User::create(['email' => 'race-joiner@example.com']);
+foreach (['close', 'add', 'remove', 'join'] as $other) {
     $id = DB::table('groups')->insertGetId(['owner_id' => $owner->id, 'name' => 'Concurrency', 'description' => 'Test', 'created_at' => now(), 'updated_at' => now()]);
     foreach ($members as $user) {
         DB::table('group_members')->insert(['group_id' => $id, 'user_id' => $user, 'name' => 'Member', 'created_at' => now(), 'updated_at' => now()]);
+    }
+    if ($other === 'join') {
+        DB::table('groups')->where('id', $id)->update(['join_token_hash' => hash('sha256', str_repeat('a', 64))]);
     }
     $results = race($owner->id, $id, 'close', $other);
     ensure($results[0] === 'ok', 'Closure failed');
@@ -75,7 +79,15 @@ foreach (['close', 'add'] as $other) {
     foreach ($assignments as $assignment) {
         ensure($assignment->giver_id !== $assignment->recipient_id, 'Self assignment');
     }
-    ensure(count($memberIds) === ($other === 'add' && $results[1] === 'ok' ? 5 : 4), 'Unexpected membership count');
+    $expected = 4;
+    if ($results[1] === 'ok') {
+        $expected += match ($other) {
+            'add', 'join' => 1,
+            'remove' => -1,
+            default => 0,
+        };
+    }
+    ensure(count($memberIds) === $expected, 'Unexpected membership count');
     echo "DRAW-02: close vs $other passed\n";
 }
 
