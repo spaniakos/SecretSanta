@@ -47,7 +47,10 @@ final class GroupController
             $q->where('owner_id', $uid)->orWhereIn('id', DB::table('group_members')->select('group_id')->where('user_id', $uid));
         })->orderByDesc('id')->get();
 
-        return view('groups.index', compact('groups'));
+        $archivedGroups = $groups->whereNotNull('archived_at')->values();
+        $groups = $groups->whereNull('archived_at')->values();
+
+        return view('groups.index', compact('groups', 'archivedGroups'));
     }
 
     public function create()
@@ -57,12 +60,12 @@ final class GroupController
 
     public function store(Request $request)
     {
-        $data = $request->validate(['name' => 'required|string|max:150', 'description' => 'required|string|max:4000', 'budget' => 'nullable|numeric|min:0|max:99999999', 'exchange_date' => 'nullable|date', 'participate' => 'sometimes|boolean']);
+        $data = $request->validate(['name' => 'required|string|max:150', 'description' => 'required|string|max:4000', 'budget' => 'nullable|numeric|min:0|max:99999999', 'exchange_date' => 'nullable|date', 'participate' => 'sometimes|boolean', 'organiser_name' => 'nullable|string|max:150']);
         $user = $request->user();
         $id = DB::transaction(function () use ($data, $user) {
             $id = DB::table('groups')->insertGetId(['owner_id' => $user->id, 'name' => $data['name'], 'description' => $data['description'], 'budget' => $data['budget'] ?? null, 'exchange_date' => $data['exchange_date'] ?? null, 'created_at' => now(), 'updated_at' => now()]);
             if ($data['participate'] ?? true) {
-                DB::table('group_members')->insert(['group_id' => $id, 'user_id' => $user->id, 'name' => $user->name ?? $user->email, 'created_at' => now(), 'updated_at' => now()]);
+                DB::table('group_members')->insert(['group_id' => $id, 'user_id' => $user->id, 'name' => $data['organiser_name'] ?? $user->name ?? __('Organiser'), 'created_at' => now(), 'updated_at' => now()]);
             }
 
             return $id;

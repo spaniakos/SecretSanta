@@ -13,4 +13,9 @@
 <section class="panel"><h2>{{ __('No groups yet') }}</h2><p>{{ __('Create a group or wait for an invitation.') }}</p></section>
 @endforelse
 </div>
+@if($archivedGroups->isNotEmpty())
+<section class="panel"><h2>{{ __('Archived groups') }}</h2><ul class="members">
+@foreach($archivedGroups as $group)<li><a href="{{ url('/groups/'.$group->id) }}">{{ $group->name }}</a><span class="tag">{{ __('Archived') }}</span></li>@endforeach
+</ul></section>
+@endif
 @endsection

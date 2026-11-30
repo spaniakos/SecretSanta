@@ -51,12 +51,15 @@ return new class extends Migration
             $t->timestamp('invited_at')->nullable();
             $t->timestamps();
             $t->unique(['group_id', 'user_id']);
+            $t->unique(['group_id', 'id']);
         });
         Schema::create('assignments', function (Blueprint $t) {
             $t->id();
             $t->foreignId('group_id')->constrained();
-            $t->foreignId('giver_id')->constrained('group_members');
-            $t->foreignId('recipient_id')->constrained('group_members');
+            $t->foreignId('giver_id');
+            $t->foreignId('recipient_id');
+            $t->foreign(['group_id', 'giver_id'])->references(['group_id', 'id'])->on('group_members');
+            $t->foreign(['group_id', 'recipient_id'])->references(['group_id', 'id'])->on('group_members');
             $t->timestamp('revealed_at')->nullable();
             $t->timestamps();
             $t->unique(['group_id', 'giver_id']);

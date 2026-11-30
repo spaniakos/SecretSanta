@@ -15,7 +15,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/groups/create', [GroupController::class, 'create']);
     Route::post('/groups', [GroupController::class, 'store']);
     Route::get('/groups/{id}', [GroupController::class, 'show'])->whereNumber('id');
-    Route::post('/groups/{id}/members', [GroupController::class, 'add'])->whereNumber('id');
+    Route::post('/groups/{id}/members', [GroupController::class, 'add'])->whereNumber('id')->middleware('throttle:20,1,member-add:');
     Route::post('/groups/{id}/members/{member}/resend', [GroupController::class, 'resend'])->whereNumber('id')->whereNumber('member')->middleware('throttle:10,1,invite-resend:');
     Route::post('/groups/{id}/bulk', [GroupController::class, 'bulk'])->whereNumber('id')->middleware('throttle:10,1,bulk-add:');
     Route::post('/groups/{id}/close', [GroupController::class, 'close'])->whereNumber('id');
