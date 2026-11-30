@@ -1,0 +1,48 @@
+# Release verification — v1.0 acceptance candidate
+
+## Verified baseline
+
+Application revision: a1d3c38f9a070fbac486b82879f2dad1f15cfa45.
+Push and pull-request workflows passed:
+- https://github.com/spaniakos/SecretSanta/actions/runs/46452128133
+- https://github.com/spaniakos/SecretSanta/actions/runs/46452144355
+
+Audit regression commit 1c18405 failed before implementation; corrective commit a1d3c38 passed. No test exclusions were introduced.
+
+## Requirements traceability
+
+| Requirement | Automated evidence | Additional acceptance |
+|---|---|---|
+| AUTH-01 | AuthTest, Browser/santa.spec.ts (real SMTP) | Actual provider delivery |
+| AUTH-02 | AuthTest, Concurrency/run.php | Expired link and session behaviour in deployment |
+| AUTH-03 | AuthTest, HardeningTest, route middleware | HTTPS cookies, CSRF, all proxy log sinks |
+| GRP-01 | GroupTest, HardeningTest, Browser/santa.spec.ts | Optional budget/date, multiple groups |
+| GRP-02 | BulkTest, GroupTest, HardeningTest, Browser/santa.spec.ts | Invitations and recovery |
+| GRP-03 | GroupTest, BulkTest | Confirm absence of removal/edit actions |
+| GRP-04 | GroupTest, HardeningTest, Concurrency/run.php | Archive and closure confirmation |
+| GRP-05 | GroupTest, HardeningTest, PrivacyTest, Browser/santa.spec.ts | Authenticated outsider browser |
+| DRAW-01 | DrawTest | Odd/even groups |
+| DRAW-02 | GroupTest, AssignmentIntegrityTest, Concurrency/run.php | No redraw |
+| DRAW-03 | PrivacyTest, HardeningTest, Browser/santa.spec.ts | Separate browser profiles |
+| UX-01 | LocaleTest, Browser/santa.spec.ts | Full bilingual review, keyboard and reduced motion |
+| UX-02 | Browser/santa.spec.ts | Visual review and error states |
+| OPS-01 | SQLite/MySQL CI, SmokeTest, locked dependencies | Fresh production-only install |
+| OPS-02 | README, LICENSE, SECURE-DEPLOYMENT.md | Deployment log redaction and backup/restore |
+| TEST-01 | Git history RED/GREEN and this map | Final acceptance record |
+| TEST-02 | DrawTest | None |
+| TEST-03 | Feature suite and concurrency runner | Deployment-specific security controls |
+| TEST-04 | Browser/santa.spec.ts, five viewport projects | Actual devices and full Greek journey |
+| TEST-05 | .github/workflows/tests.yml | Production-only installation and deployed SMTP |
+
+## Audit disposition
+
+AUD-01: deployment guidance added; credential redaction remains a mandatory environment acceptance gate, not certified by CI.
+AUD-02: concurrent token consumption passed on both databases.
+AUD-03: individual addition rate limit verified by HardeningTest.
+AUD-04: composite foreign keys verified by AssignmentIntegrityTest.
+AUD-05: production secure-cookie default implemented; actual HTTPS cookie attributes must be checked.
+AUD-06: organiser display name without email fallback verified by HardeningTest.
+AUD-07: separate archive listing verified by HardeningTest.
+AUD-08: generated browser artifacts and local database sidecars excluded by .gitignore.
+
+This is a repository review, not an external penetration test. The candidate is eligible for manual acceptance after the documentation revision passes the full CI workflow. Do not equate green CI with certification of a specific production environment.
