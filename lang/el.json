@@ -102,5 +102,8 @@
   "Delete open group": "Διαγραφή ανοιχτής ομάδας",
   "I confirm permanent deletion.": "Επιβεβαιώνω την οριστική διαγραφή.",
   "Edit display name": "Επεξεργασία ονόματος",
-  "Remove participant": "Αφαίρεση συμμετέχοντα"
+  "Remove participant": "Αφαίρεση συμμετέχοντα",
+  "Powered by": "Με την υποστήριξη του",
+  "Fork on GitHub": "Fork στο GitHub",
+  "If you did not request this email, you can ignore it.": "Αν δεν ζητήσατε αυτό το email, μπορείτε να το αγνοήσετε."
 }

@@ -7,6 +7,9 @@ async function link(request: APIRequestContext, email: string, subject?: string)
     const message = (data.messages ?? []).find((m:any) => m.To.some((t:any) => t.Address === email) && (!subject || m.Subject === subject));
     if (!message) return false;
     const detail = await (await request.get('http://127.0.0.1:8025/api/v1/message/'+message.ID)).json();
+    expect(detail.HTML).toContain('makeasite.gr');
+    expect(detail.HTML).toContain('https://github.com/spaniakos/SecretSanta');
+    expect(detail.HTML).toContain('cid:');
     result = (detail.HTML ?? '').match(/https?:\/\/[^"\s<]+\/login\/[a-f0-9]{64}/)?.[0] ?? '';
     return Boolean(result);
   }).toBe(true);
@@ -21,6 +24,8 @@ test('Acceptance rehearsal: independent participants, odd/even draws, archive an
     await page.screenshot({path:info.outputPath(name+'.png'),fullPage:true});
   };
   await page.goto('/');
+  await expect(page.getByRole('link',{name:'Fork on GitHub'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'makeasite.gr'})).toBeVisible();
   await shot('01-landing');
   await page.getByLabel('Email',{exact:true}).fill(address('owner'));
   await page.getByRole('button',{name:'Send me a magic link'}).click();

@@ -86,7 +86,10 @@ Mark each test PASS only if the expected result occurs. Record exact reproductio
 | B04 | Sign out, open same link and confirm | 410; no session |
 | B05 | Request new link, wait over 30 minutes, confirm | 410; no session |
 | B06 | Submit malformed email | Validation error; no email |
-| B07 | Request same address four times within 15 minutes using a fresh test address | At most three emails, generic response; respect IP limits |
+| B07 | Request same address four times within 15 minutes using a fresh test address | Exactly one email, generic response; respect IP limits |
+| B08 | Authenticate successfully, sign out and request another link immediately; repeat five times within IP limit | Each successful login clears the address cooldown; each new request sends one email |
+| B09 | Open a fresh login link without confirming, request another, then retry after 15 minutes | GET does not reset cooldown; new email allowed after 15 minutes |
+| B10 | Inspect login, draw and reminder emails in Mailpit | HTML layout, embedded logo, working CTA, sponsor and GitHub links; no remote image requests |
 | C01 | Create a group named Odd Party with description, budget 25.00 and date | Values displayed correctly |
 | C02 | Leave participation enabled, enter Alex as display name | Alex listed; owner's email not shown |
 | C03 | Create separate Even Party, omit budget/date | Successful independent group |

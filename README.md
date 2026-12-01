@@ -45,6 +45,10 @@ Browser tests use Playwright and Mailpit in CI. See the [CI workflow](.github/wo
 
 Use HTTPS and a trusted SMTP provider. Magic links are single-use credentials; do not share them. Application administrators with database access can inspect stored assignments. Do not expose application logs or backups. The magic-link URL contains a credential: configure every reverse proxy, web server, CDN, APM and error tracker to redact it; see [secure deployment](docs/SECURE-DEPLOYMENT.md). Use a fresh database for pre-release acceptance testing; this branch includes changes to the initial schema. The application does not require third-party analytics.
 
+## Credits
+
+Powered by [makeasite.gr](https://makeasite.gr). [Fork on GitHub](https://github.com/spaniakos/SecretSanta).
+
 ## Licence
 
 AGPL-3.0-only. See LICENSE.

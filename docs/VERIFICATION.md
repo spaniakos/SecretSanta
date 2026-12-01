@@ -17,6 +17,8 @@ Audit regression commit 1c18405 failed before implementation; corrective commit 
 | AUTH-01 | AuthTest, Browser/santa.spec.ts (real SMTP) | Actual provider delivery |
 | AUTH-02 | AuthTest, Concurrency/run.php | Expired link and session behaviour in deployment |
 | AUTH-03 | AuthTest, HardeningTest, route middleware | HTTPS cookies, CSRF, all proxy log sinks |
+| AUTH-04 | AuthTest, HardeningTest | Pending login cooldown and repeated successful logins |
+| UX-03 | AuthTest, Browser/acceptance.spec.ts | Branded HTML mail in actual inbox clients |
 | GRP-01 | GroupTest, HardeningTest, Browser/santa.spec.ts | Optional budget/date, multiple groups |
 | GRP-02 | BulkTest, GroupTest, HardeningTest, Browser/santa.spec.ts | Invitations and recovery |
 | GRP-03 | GroupTest, BulkTest, OpenGroupTest | Verify open management and locked immutability |

@@ -7,7 +7,7 @@ use App\Services\MagicLinks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Cache;
 
 final class AuthController
 {
@@ -15,11 +15,11 @@ final class AuthController
     {
         $email = strtolower(trim($request->validate(['email' => 'required|email|max:254'])['email']));
         $key = 'magic-email:'.hash('sha256', $email);
-        if (! RateLimiter::tooManyAttempts($key, 3)) {
-            RateLimiter::hit($key, 900);
+        if (Cache::add($key, true, 900)) {
             try {
                 $links->send(User::firstOrCreate(['email' => $email]));
             } catch (\Exception $e) {
+                Cache::forget($key);
                 logger()->warning('Magic link delivery failed');
             }
         }
@@ -37,6 +37,7 @@ final class AuthController
         $groupId = DB::table('magic_links')->where('token_hash', hash('sha256', $token))->value('group_id');
         $user = $links->consume($token);
         abort_unless($user !== null, 410);
+        Cache::forget('magic-email:'.hash('sha256', strtolower(trim($user->email))));
         Auth::login($user);
         $request->session()->regenerate();
 
