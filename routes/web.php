@@ -6,6 +6,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('login');
+Route::view('/terms', 'legal.terms');
+Route::view('/privacy', 'legal.privacy');
+Route::view('/cookies', 'legal.cookies');
+Route::post('/cookies/acknowledge', function (Request $request) {
+    $request->session()->put('cookie_notice_acknowledged', true);
+
+    return redirect()->back();
+});
 Route::post('/login', [AuthController::class, 'requestLink'])->middleware('throttle:10,1,magic-request:');
 Route::get('/login/{token}', [AuthController::class, 'confirm'])->where('token', '[a-f0-9]{64}');
 Route::post('/login/{token}', [AuthController::class, 'login'])->where('token', '[a-f0-9]{64}')->middleware('throttle:20,1,magic-consume:');

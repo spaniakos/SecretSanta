@@ -29,3 +29,7 @@ Use test credentials only when checking logs. Review all log sinks after request
 ## Database and backups
 
 Use a dedicated database and account, or an SQLite file outside public/. Preserve the application key and encrypted backups; do not expose raw assignments or tokens. The pre-release schema has changed: use an empty disposable database for acceptance, not an existing production database.
+
+## Public legal configuration (release gate)
+
+Set LEGAL_OPERATOR to the actual legal controller name and LEGAL_CONTACT to its working privacy contact. Set LEGAL_HOSTING, LEGAL_RETENTION and LEGAL_TRANSFERS to verified bilingual provider/location, retention and transfer/safeguard disclosures. Define and execute a deletion/anonymisation procedure for expired records and verified rights requests (including locked groups and backups). Do not publish the hosted instance with unverified placeholders. Configure log minimisation and rotation, and no advertising/analytics integrations. The software does not automatically purge all expired database records or provide a self-service erasure workflow; the operator must handle these obligations. Legal pages are a starting point, not certification of GDPR compliance.

@@ -55,3 +55,6 @@ AUD-07: separate archive listing verified by HardeningTest.
 AUD-08: generated browser artifacts and local database sidecars excluded by .gitignore.
 
 This is a repository review, not an external penetration test. The candidate is eligible for manual acceptance after the documentation revision passes the full CI workflow. Do not equate green CI with certification of a specific production environment.
+
+| LEGAL-01 | LegalTest | Public bilingual policies |
+| LEGAL-02 | LegalTest, Browser/acceptance.spec.ts | Essential-only notice and settings access |

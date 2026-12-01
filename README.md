@@ -52,3 +52,7 @@ Powered by [makeasite.gr](https://makeasite.gr). [Fork on GitHub](https://github
 ## Licence
 
 AGPL-3.0-only. See LICENSE.
+
+## Hosted instance legal notices
+
+Public bilingual policies are available at /terms, /privacy and /cookies. See secure deployment for mandatory controller, contact, retention and provider configuration before public launch. No analytics, advertising or optional cookies are integrated.

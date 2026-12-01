@@ -26,6 +26,16 @@ test('Acceptance rehearsal: independent participants, odd/even draws, archive an
   await page.goto('/');
   await expect(page.getByRole('link',{name:'Fork on GitHub'})).toBeVisible();
   await expect(page.getByRole('link',{name:'makeasite.gr'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Essential cookies only'})).toBeVisible();
+  await shot('14-cookie-notice');
+  await page.getByRole('button',{name:'Understood',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Essential cookies only'})).toHaveCount(0);
+  for (const [path,heading] of [['/terms','Terms and Conditions'],['/privacy','Privacy Policy'],['/cookies','Cookie Policy']]) {
+    await page.goto(path);
+    await expect(page.getByRole('heading',{name:heading,exact:true})).toBeVisible();
+    await shot('legal-'+path.slice(1));
+  }
+  await page.goto('/');
   await shot('01-landing');
   await page.getByLabel('Email',{exact:true}).fill(address('owner'));
   await page.getByRole('button',{name:'Send me a magic link'}).click();

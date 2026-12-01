@@ -48,3 +48,6 @@ Status: approved 2026-11-30. Changes require explicit requirement revisions; tes
 - TEST-03 Feature/integration tests: token expiry/replay/scanner GET/throttle, invitation and mail failure, membership authorization, multi-group isolation, owner optional, open membership lifecycle, minimum, atomic closure, repeated/concurrent closure, privacy, localization, database constraints.
 - TEST-04 Browser E2E: full login/invitation/create/add/close/reveal/logout flow using test SMTP or mail capture; second user and unauthorized access; desktop and mobile 320/375/390px; keyboard and reduced motion; EN/EL.
 - TEST-05 Smoke tests: fresh install, migrations, landing, health, SMTP configuration, both database engines. CI runs unit, feature, smoke, E2E, Pint, static analysis and dependency audit; release only after verified green. Browser tooling is development/CI only.
+
+- LEGAL-01 Public bilingual Terms, Privacy and Cookie Policy, linked in pages and emails; accurate operational data disclosure, AGPL-3.0 and lawful liability limits.
+- LEGAL-02 Essential-only cookie notice, dismissible without consent, persistent within session and accessible via footer; no optional cookies, tracking or Google integration.

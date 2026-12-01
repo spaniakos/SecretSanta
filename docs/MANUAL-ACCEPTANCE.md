@@ -223,3 +223,14 @@ Browser evidence: download the acceptance-browser-evidence artifact from the can
 - Final decision: ACCEPT / REJECT
 
 Any FAIL or BLOCKED mandatory item prevents final release. Corrective commits require fresh CI and a new candidate SHA; rerun affected tests and the holistic regression. Do not include raw magic links, private assignments or secrets in the acceptance report.
+
+## Legal acceptance (mandatory)
+
+| ID | Procedure | Expected |
+|---|---|---|
+| L01 | Open /terms, /privacy and /cookies without login in EN and EL | Complete translated policies, correct links |
+| L02 | Open fresh profile, dismiss cookie notice, reload, open Cookie settings | Notice dismissed for session, policy always accessible |
+| L03 | Inspect browser storage and network before and after dismissal | Only necessary first-party cookies, no advertising or analytics requests |
+| L04 | Inspect all email types and themed errors | Legal links present |
+| L05 | Confirm operator identity/contact, provider details, retention schedule and international transfer safeguards in both languages | Real, verified deployment-specific details; no unsubstantiated promises |
+| L06 | Verify rights requests, deletion/anonymisation procedure, log minimisation and backup expiry | Operational procedure documented and tested before public launch |

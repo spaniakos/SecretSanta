@@ -122,5 +122,18 @@
   "Something went wrong": "Παρουσιάστηκε πρόβλημα",
   "Return to Secret Santa": "Επιστροφή στο Secret Santa",
   "The service is temporarily unavailable.": "Η υπηρεσία είναι προσωρινά μη διαθέσιμη.",
-  "Please return to the application and try again.": "Επιστρέψτε στην εφαρμογή και δοκιμάστε ξανά."
+  "Please return to the application and try again.": "Επιστρέψτε στην εφαρμογή και δοκιμάστε ξανά.",
+  "Terms and Conditions": "Όροι και Προϋποθέσεις",
+  "Privacy Policy": "Πολιτική Απορρήτου",
+  "Cookie Policy": "Πολιτική Cookies",
+  "Cookie settings": "Ρυθμίσεις cookies",
+  "Essential cookies only": "Μόνο αναγκαία cookies",
+  "No advertising or analytics cookies": "Δεν χρησιμοποιούμε cookies διαφήμισης ή ανάλυσης",
+  "We use only cookies necessary for sign-in, security and requested functionality. No optional cookies are installed.": "Χρησιμοποιούμε μόνο cookies απαραίτητα για τη σύνδεση, την ασφάλεια και τη λειτουργία που ζητάτε. Δεν εγκαθίστανται προαιρετικά cookies.",
+  "Understood": "Κατάλαβα",
+  "By requesting a link you agree to the Terms and Conditions. Read our Privacy Policy before continuing.": "Ζητώντας σύνδεσμο αποδέχεστε τους Όρους και Προϋποθέσεις. Διαβάστε την Πολιτική Απορρήτου πριν συνεχίσετε.",
+  "By signing in you agree to the Terms and Conditions. Read our Privacy Policy before continuing.": "Με τη σύνδεσή σας αποδέχεστε τους Όρους και Προϋποθέσεις. Διαβάστε την Πολιτική Απορρήτου πριν συνεχίσετε.",
+  "Service operator": "Υπεύθυνος υπηρεσίας",
+  "Contact": "Επικοινωνία",
+  "Last updated": "Τελευταία ενημέρωση"
 }

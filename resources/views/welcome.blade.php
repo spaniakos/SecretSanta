@@ -11,6 +11,7 @@
 <form method="post" action="{{ url('/login') }}" class="stack">@csrf
 <label for="email">{{ __('Email') }}</label>
 <input id="email" name="email" type="email" required autocomplete="email" value="{{ old('email') }}">
+<p class="muted">{{ __('By requesting a link you agree to the Terms and Conditions. Read our Privacy Policy before continuing.') }} <a href="{{ url('/terms') }}">{{ __('Terms and Conditions') }}</a> · <a href="{{ url('/privacy') }}">{{ __('Privacy Policy') }}</a></p>
 <button>{{ __('Send me a magic link') }}</button>
 </form>
 <p class="muted">{{ __('No passwords. Just Christmas magic.') }}</p>
