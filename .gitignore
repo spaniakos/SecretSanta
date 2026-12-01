@@ -1,0 +1,12 @@
+/vendor/
+/node_modules/
+/.env
+/database/*.sqlite
+/.phpunit.cache/
+
+/test-results/
+/playwright-report/
+/playwright/.cache/
+/database/*.sqlite-*
+/.env.*
+!/.env.example

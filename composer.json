@@ -1,0 +1,27 @@
+{
+  "name": "spaniakos/secret-santa",
+  "description": "Passwordless Christmas gift exchange",
+  "type": "project",
+  "license": "AGPL-3.0-only",
+  "require": {
+    "php": "^8.3",
+    "laravel/framework": "^13.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^12.0",
+    "laravel/pint": "^1.0",
+    "larastan/larastan": "^3.0",
+    "mockery/mockery": "^1.6",
+    "nunomaduro/collision": "^8.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  }
+}
