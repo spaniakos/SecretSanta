@@ -33,8 +33,8 @@ final class HardeningTest extends TestCase
         for ($i = 0; $i < 4; $i++) {
             $this->post('/login', ['email' => 'same@example.com'])->assertRedirect();
         }
-        Mail::assertSentCount(3);
-        $this->assertDatabaseCount('magic_links', 3);
+        Mail::assertSentCount(1);
+        $this->assertDatabaseCount('magic_links', 1);
     }
 
     public function test_grp_05_dashboard_isolates_groups(): void

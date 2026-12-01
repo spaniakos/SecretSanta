@@ -51,6 +51,44 @@ final class AuthTest extends TestCase
         $this->assertDatabaseMissing('magic_links', ['token_hash' => $token]);
     }
 
+    public function test_auth_04_successful_login_resets_email_cooldown(): void
+    {
+        Mail::fake();
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/login', ['email' => 'same@example.com'])->assertRedirect();
+            Mail::assertSentCount($i + 1);
+            $token = Mail::sent(MagicLinkMail::class)->last()->token;
+            $this->get('/login/'.$token)->assertOk();
+            $this->post('/login', ['email' => 'SAME@example.com'])->assertRedirect();
+            Mail::assertSentCount($i + 1);
+            $this->post('/login/'.$token)->assertRedirect('/groups');
+            $this->post('/logout')->assertRedirect('/');
+        }
+    }
+
+    public function test_auth_04_cooldown_expires_without_login(): void
+    {
+        Mail::fake();
+        $this->post('/login', ['email' => 'same@example.com'])->assertRedirect();
+        $this->travel(14)->minutes();
+        $this->post('/login', ['email' => 'same@example.com'])->assertRedirect();
+        Mail::assertSentCount(1);
+        $this->travel(1)->minutes();
+        $this->post('/login', ['email' => 'same@example.com'])->assertRedirect();
+        Mail::assertSentCount(2);
+    }
+
+    public function test_ux_03_branded_email_and_website(): void
+    {
+        foreach (['login', 'draw', 'reminder'] as $purpose) {
+            $html = (new MagicLinkMail(str_repeat('a', 64), null, $purpose))->render();
+            self::assertStringContainsString('makeasite.gr', $html);
+            self::assertStringContainsString('https://github.com/spaniakos/SecretSanta', $html);
+            self::assertStringContainsString('<img', $html);
+        }
+        $this->get('/')->assertSee('makeasite.gr')->assertSee('https://github.com/spaniakos/SecretSanta');
+    }
+
     public function test_auth_03_request_and_consumption_have_independent_ip_limits(): void
     {
         Mail::fake();

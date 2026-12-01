@@ -7,6 +7,8 @@ Status: approved 2026-11-30. Changes require explicit requirement revisions; tes
 - AUTH-02 Cryptographically random hashed single-use tokens, 30 minute expiry; GET confirmation, POST consumption, atomic replay prevention, session rotation; 30-day session, logout.
 - AUTH-03 Generic login responses, IP/email throttling, CSRF, secure cookies in production, no token logging; invitation links use same mechanism.
 
+- AUTH-04 One self-service login email per normalized address per 15 minutes until successful token consumption resets that address's cooldown; GET and failed authentication never reset it. Independent IP throttles and 30-minute token expiry remain.
+
 ## Groups
 - GRP-01 Any authenticated user can create multiple groups and join multiple groups. Name and description required; optional budget and exchange date.
 - GRP-02 Owner optionally participates, enabled by default. Members have name and normalized unique email per group; invitations sent via SMTP; resend on failure/expiry; bulk entry supported.
@@ -29,6 +31,8 @@ Status: approved 2026-11-30. Changes require explicit requirement revisions; tes
 ## Experience
 - UX-01 Responsive mobile-first Blade UI, English and Greek including validation and emails, accessible keyboard and reduced-motion support. Christmas illustrations, original logo/favicon and gift reveal. No wishlist, no third-party tracking.
 - UX-02 Simple flow: email → confirmation → groups → create/add or close/draw → private reveal. Empty/error/loading states; no horizontal overflow at 320px.
+
+- UX-03 Branded HTML emails and website footer with Secret Santa logo, Powered by makeasite.gr and Fork on GitHub links.
 
 ## Platform
 - OPS-01 Laravel 13, PHP supported by Laravel 13, SQLite default and MySQL supported. Standard Composer/Artisan setup, SMTP via env, synchronous delivery; no mandatory Node, workers, Redis or custom install scripts.
