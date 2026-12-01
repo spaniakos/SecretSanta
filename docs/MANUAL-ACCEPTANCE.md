@@ -90,6 +90,10 @@ Mark each test PASS only if the expected result occurs. Record exact reproductio
 | B08 | Authenticate successfully, sign out and request another link immediately; repeat five times within IP limit | Each successful login clears the address cooldown; each new request sends one email |
 | B09 | Open a fresh login link without confirming, request another, then retry after 15 minutes | GET does not reset cooldown; new email allowed after 15 minutes |
 | B10 | Inspect login, draw and reminder emails in Mailpit | HTML layout, embedded logo, working CTA, sponsor and GitHub links; no remote image requests |
+| B11 | Inspect organiser invitation, draw and reminder emails | Each states 48 hours; personal login states 30 minutes |
+| B12 | Use an invitation after 24 or 47 hours, then replay it; separately test after 48 hours | Valid until expiry or first successful use; themed recovery afterward |
+| B13 | Request own login immediately after receiving organiser invitation | Login request sends independently of organiser notification |
+| B14 | Visit invalid URL, forbidden group, expired link and trigger throttling | Christmas-themed 404, 403, 410 and 429 pages with correct status and recovery |
 | C01 | Create a group named Odd Party with description, budget 25.00 and date | Values displayed correctly |
 | C02 | Leave participation enabled, enter Alex as display name | Alex listed; owner's email not shown |
 | C03 | Create separate Even Party, omit budget/date | Successful independent group |

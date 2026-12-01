@@ -143,7 +143,7 @@ final class GroupController
         }, 3);
         $failed = 0;
         foreach ($users as $user) {
-            if ($this->notify($user, $links)) {
+            if ($this->notify($user, $links, $id, 'invitation')) {
                 DB::table('group_members')->where('group_id', $id)->where('user_id', $user->id)->update(['invited_at' => now()]);
             } else {
                 $failed++;
@@ -158,7 +158,7 @@ final class GroupController
         $this->owner($id, $request);
         $row = DB::table('group_members')->where('group_id', $id)->where('id', $member)->first();
         abort_unless($row !== null, 404);
-        $sent = $this->notify(User::findOrFail($row->user_id), $links);
+        $sent = $this->notify(User::findOrFail($row->user_id), $links, $id, 'invitation');
         if ($sent) {
             DB::table('group_members')->where('id', $member)->update(['invited_at' => now()]);
         }

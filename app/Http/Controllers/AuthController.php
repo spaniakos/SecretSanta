@@ -6,8 +6,8 @@ use App\Models\User;
 use App\Services\MagicLinks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 final class AuthController
 {
@@ -29,6 +29,8 @@ final class AuthController
 
     public function confirm(string $token)
     {
+        abort_unless(DB::table('magic_links')->where('token_hash', hash('sha256', $token))->whereNull('consumed_at')->where('expires_at', '>', now())->exists(), 410);
+
         return response()->view('confirm', ['token' => $token])->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'no-store');
     }
 

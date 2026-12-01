@@ -105,5 +105,22 @@
   "Remove participant": "Αφαίρεση συμμετέχοντα",
   "Powered by": "Με την υποστήριξη του",
   "Fork on GitHub": "Fork στο GitHub",
-  "If you did not request this email, you can ignore it.": "Αν δεν ζητήσατε αυτό το email, μπορείτε να το αγνοήσετε."
+  "If you did not request this email, you can ignore it.": "Αν δεν ζητήσατε αυτό το email, μπορείτε να το αγνοήσετε.",
+  "You are invited to Secret Santa": "Έχετε προσκληθεί στο Secret Santa",
+  "Your organiser has added you to a Christmas gift exchange. Sign in to view your group.": "Ο διοργανωτής σας πρόσθεσε σε μια χριστουγεννιάτικη ανταλλαγή δώρων. Συνδεθείτε για να δείτε την ομάδα σας.",
+  "View my group": "Προβολή της ομάδας μου",
+  "This link expires in 48 hours.": "Ο σύνδεσμος λήγει σε 48 ώρες.",
+  "This link is no longer valid": "Ο σύνδεσμος δεν είναι πλέον έγκυρος",
+  "Request a new sign-in link": "Ζητήστε νέο σύνδεσμο σύνδεσης",
+  "This link may have expired or already been used. Your existing memberships are not affected.": "Ο σύνδεσμος μπορεί να έχει λήξει ή να έχει ήδη χρησιμοποιηθεί. Η συμμετοχή σας στις ομάδες δεν επηρεάζεται.",
+  "Access denied": "Δεν επιτρέπεται η πρόσβαση",
+  "Page not found": "Η σελίδα δεν βρέθηκε",
+  "Too many requests": "Πάρα πολλά αιτήματα",
+  "Please try again later.": "Δοκιμάστε ξανά αργότερα.",
+  "Your session has expired": "Η συνεδρία σας έληξε",
+  "This action is unavailable": "Αυτή η ενέργεια δεν είναι διαθέσιμη",
+  "Something went wrong": "Παρουσιάστηκε πρόβλημα",
+  "Return to Secret Santa": "Επιστροφή στο Secret Santa",
+  "The service is temporarily unavailable.": "Η υπηρεσία είναι προσωρινά μη διαθέσιμη.",
+  "Please return to the application and try again.": "Επιστρέψτε στην εφαρμογή και δοκιμάστε ξανά."
 }

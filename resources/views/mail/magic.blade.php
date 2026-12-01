@@ -12,12 +12,16 @@
 <h2 style="font-size:22px;margin-top:0">{{ __($purpose === 'draw' ? 'Your Secret Santa draw is ready' : 'Please confirm your Secret Santa participation') }}</h2>
 <p>{{ __('Your recipient is ready. Sign in, reveal your recipient and confirm your participation.') }}</p>
 <p style="margin:28px 0"><a style="display:inline-block;background:#216345;color:#ffffff;padding:14px 24px;text-decoration:none;border-radius:8px;font-weight:bold" href="{{ url('/login/'.$token) }}">{{ __('Reveal my recipient') }}</a></p>
+@elseif($purpose === 'invitation')
+<h2 style="font-size:22px;margin-top:0">{{ __('You are invited to Secret Santa') }}</h2>
+<p>{{ __('Your organiser has added you to a Christmas gift exchange. Sign in to view your group.') }}</p>
+<p style="margin:28px 0"><a style="display:inline-block;background:#216345;color:#ffffff;padding:14px 24px;text-decoration:none;border-radius:8px;font-weight:bold" href="{{ url('/login/'.$token) }}">{{ __('View my group') }}</a></p>
 @else
 <h2 style="font-size:22px;margin-top:0">{{ __('Your Secret Santa magic link') }}</h2>
 <p>{{ __('Open your Christmas groups using this link:') }}</p>
 <p style="margin:28px 0"><a style="display:inline-block;background:#216345;color:#ffffff;padding:14px 24px;text-decoration:none;border-radius:8px;font-weight:bold" href="{{ url('/login/'.$token) }}">{{ __('Sign in') }}</a></p>
 @endif
-<p style="font-size:14px;color:#52675c">{{ __('This link expires in 30 minutes.') }}</p>
+<p style="font-size:14px;color:#52675c">{{ __($purpose === 'login' ? 'This link expires in 30 minutes.' : 'This link expires in 48 hours.') }}</p>
 <p style="font-size:13px;color:#52675c">{{ __('If you did not request this email, you can ignore it.') }}</p>
 </td></tr>
 <tr><td align="center" style="border-top:1px solid #e4ded2;padding:20px;font-size:13px;color:#52675c">

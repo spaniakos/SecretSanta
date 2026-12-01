@@ -19,6 +19,8 @@ Audit regression commit 1c18405 failed before implementation; corrective commit 
 | AUTH-03 | AuthTest, HardeningTest, route middleware | HTTPS cookies, CSRF, all proxy log sinks |
 | AUTH-04 | AuthTest, HardeningTest | Pending login cooldown and repeated successful logins |
 | UX-03 | AuthTest, Browser/acceptance.spec.ts | Branded HTML mail in actual inbox clients |
+| AUTH-05 | InvitationExpiryTest | 48-hour invitation validity, independent cooldown and recovery |
+| UX-04 | InvitationExpiryTest, Browser/acceptance.spec.ts | Branded error pages, HTTP status preserved |
 | GRP-01 | GroupTest, HardeningTest, Browser/santa.spec.ts | Optional budget/date, multiple groups |
 | GRP-02 | BulkTest, GroupTest, HardeningTest, Browser/santa.spec.ts | Invitations and recovery |
 | GRP-03 | GroupTest, BulkTest, OpenGroupTest | Verify open management and locked immutability |

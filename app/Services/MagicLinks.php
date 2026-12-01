@@ -9,17 +9,17 @@ use Illuminate\Support\Facades\Mail;
 
 final class MagicLinks
 {
-    public function issue(User $user, ?int $groupId = null): string
+    public function issue(User $user, ?int $groupId = null, string $purpose = 'login'): string
     {
         $token = bin2hex(random_bytes(32));
-        DB::table('magic_links')->insert(['user_id' => $user->id, 'group_id' => $groupId, 'token_hash' => hash('sha256', $token), 'expires_at' => now()->addMinutes(30), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('magic_links')->insert(['user_id' => $user->id, 'group_id' => $groupId, 'token_hash' => hash('sha256', $token), 'expires_at' => now()->addMinutes($purpose === 'login' ? 30 : 2880), 'created_at' => now(), 'updated_at' => now()]);
 
         return $token;
     }
 
     public function send(User $user, ?int $groupId = null, string $purpose = 'login'): void
     {
-        Mail::to($user->email)->send(new MagicLinkMail($this->issue($user, $groupId), $groupId, $purpose));
+        Mail::to($user->email)->send(new MagicLinkMail($this->issue($user, $groupId, $purpose), $groupId, $purpose));
     }
 
     public function consume(string $token): ?User

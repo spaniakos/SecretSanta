@@ -164,8 +164,11 @@ test('Acceptance rehearsal: independent participants, odd/even draws, archive an
   await expect(page.getByRole('heading',{name:'Archived groups'})).toBeVisible();
   await shot('04-archive');
   await page.getByRole('button',{name:'Sign out'}).click();
-  await page.goto(ownerLink);
-  await page.getByRole('button',{name:'Sign in',exact:true}).click();
-  await expect(page).toHaveURL(/\/login\//);
-  expect(await page.locator('body').innerText()).toMatch(/410|Gone/i);
+  const expired = await page.goto(ownerLink);
+  expect(expired?.status()).toBe(410);
+  await expect(page.getByRole('link',{name:'Request a new sign-in link'})).toBeVisible();
+  await shot('12-expired-link');
+  expect((await page.goto('/missing-page'))?.status()).toBe(404);
+  await expect(page.getByRole('link',{name:'Fork on GitHub'})).toBeVisible();
+  await shot('13-not-found');
 });

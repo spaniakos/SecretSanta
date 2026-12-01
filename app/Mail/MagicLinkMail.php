@@ -11,6 +11,7 @@ final class MagicLinkMail extends Mailable
     public function build(): self
     {
         return $this->subject(__(match ($this->purpose) {
+            'invitation' => 'You are invited to Secret Santa',
             'draw' => 'Your Secret Santa draw is ready',
             'reminder' => 'Please confirm your Secret Santa participation',
             default => 'Your Secret Santa magic link',

@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="{{ app()->getLocale() }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>{{ $status }} · Secret Santa</title><link rel="icon" href="{{ asset('images/gift.svg') }}"><link rel="stylesheet" href="{{ asset('santa.css') }}"></head>
+<body><header class="topbar"><a class="brand" href="{{ url('/') }}"><img src="{{ asset('images/gift.svg') }}" width="36" height="36" alt=""> Secret Santa</a></header>
+<main class="shell" id="main"><section class="panel reveal"><img src="{{ asset('images/gift.svg') }}" width="140" height="140" alt=""><p class="tag">{{ $status }}</p>
+<h1>{{ __(match ((int) $status) {403 => 'Access denied', 404 => 'Page not found', 409 => 'This action is unavailable', 410 => 'This link is no longer valid', 419 => 'Your session has expired', 429 => 'Too many requests', default => 'Something went wrong'}) }}</h1>
+<p>{{ __(match ((int) $status) {410 => 'This link may have expired or already been used. Your existing memberships are not affected.', 429 => 'Please try again later.', 503 => 'The service is temporarily unavailable.', default => 'Please return to the application and try again.'}) }}</p>
+<a class="button" href="{{ url('/') }}">{{ __((int) $status === 410 ? 'Request a new sign-in link' : 'Return to Secret Santa') }}</a></section></main>
+<footer>{{ __('Powered by') }} <a href="https://makeasite.gr" rel="noopener noreferrer">makeasite.gr</a> · <a href="https://github.com/spaniakos/SecretSanta" rel="noopener noreferrer">{{ __('Fork on GitHub') }}</a></footer></body></html>

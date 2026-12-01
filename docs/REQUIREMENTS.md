@@ -4,10 +4,12 @@ Status: approved 2026-11-30. Changes require explicit requirement revisions; tes
 
 ## Authentication
 - AUTH-01 Email-only passwordless login, SMTP magic link; automatically register verified email. No passwords or alternative login.
-- AUTH-02 Cryptographically random hashed single-use tokens, 30 minute expiry; GET confirmation, POST consumption, atomic replay prevention, session rotation; 30-day session, logout.
+- AUTH-02 Cryptographically random hashed single-use tokens, 30 minute self-requested login expiry; 48 hour invitation, draw and reminder expiry; GET confirmation, POST consumption, atomic replay prevention, session rotation; 30-day session, logout.
 - AUTH-03 Generic login responses, IP/email throttling, CSRF, secure cookies in production, no token logging; invitation links use same mechanism.
 
-- AUTH-04 One self-service login email per normalized address per 15 minutes until successful token consumption resets that address's cooldown; GET and failed authentication never reset it. Independent IP throttles and 30-minute token expiry remain.
+- AUTH-04 One self-service login email per normalized address per 15 minutes until successful token consumption resets that address's cooldown; GET and failed authentication never reset it. Independent IP throttles and purpose-specific token expiry remain.
+
+- AUTH-05 Organiser-generated invitation, resend, draw and reminder links last 48 hours, independently of personal login cooldown. Invitation links direct members to the relevant group; expired or used links provide safe recovery without disclosing identity.
 
 ## Groups
 - GRP-01 Any authenticated user can create multiple groups and join multiple groups. Name and description required; optional budget and exchange date.
@@ -33,6 +35,8 @@ Status: approved 2026-11-30. Changes require explicit requirement revisions; tes
 - UX-02 Simple flow: email → confirmation → groups → create/add or close/draw → private reveal. Empty/error/loading states; no horizontal overflow at 320px.
 
 - UX-03 Branded HTML emails and website footer with Secret Santa logo, Powered by makeasite.gr and Fork on GitHub links.
+
+- UX-04 All application HTTP error pages use the Christmas theme, safe generic copy and recovery navigation, preserving HTTP status and JSON API behaviour.
 
 ## Platform
 - OPS-01 Laravel 13, PHP supported by Laravel 13, SQLite default and MySQL supported. Standard Composer/Artisan setup, SMTP via env, synchronous delivery; no mandatory Node, workers, Redis or custom install scripts.
