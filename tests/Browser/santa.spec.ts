@@ -82,3 +82,23 @@ test('UX-01 Greek locale, keyboard focus and layout',async ({page})=>{
   await expect(page.locator('html')).toHaveAttribute('lang','el');
   await noOverflow(page);
 });
+
+test('LEGAL-02 floating cookie notice is viewport anchored and dismissible',async ({page})=>{
+  await page.goto('/');
+  const notice=page.locator('.cookie-notice');
+  await expect(notice).toBeVisible();
+  await expect(notice).toHaveCSS('position','fixed');
+  const bounds=await notice.boundingBox();
+  const viewport=page.viewportSize()!;
+  expect(bounds).not.toBeNull();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(viewport.width+1);
+  expect(viewport.height-bounds!.y-bounds!.height).toBeLessThanOrEqual(32);
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  expect((await notice.boundingBox())!.y).toBeCloseTo(bounds!.y,0);
+  await notice.getByRole('button',{name:'Understood',exact:true}).click();
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Cookie settings'})).toBeVisible();
+});
