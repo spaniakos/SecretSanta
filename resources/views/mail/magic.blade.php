@@ -25,7 +25,7 @@
 <p style="font-size:13px;color:#52675c">{{ __('If you did not request this email, you can ignore it.') }}</p>
 </td></tr>
 <tr><td align="center" style="border-top:1px solid #e4ded2;padding:20px;font-size:13px;color:#52675c">
-{{ __('Powered by') }} <a href="https://makeasite.gr" style="color:#216345">makeasite.gr</a><br>
-<a href="https://github.com/spaniakos/SecretSanta" style="color:#216345">{{ __('Fork on GitHub') }}</a>
+{{ __('Powered by') }} <a href="https://makeasite.gr" target="_blank" rel="noopener noreferrer" style="color:#216345">makeasite.gr</a><br>
+<a href="https://github.com/spaniakos/SecretSanta" target="_blank" rel="noopener noreferrer" style="color:#216345">{{ __('Fork on GitHub') }}</a>
 </td></tr></table></td></tr></table>
 </body></html>

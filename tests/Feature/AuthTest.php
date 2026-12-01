@@ -89,6 +89,19 @@ final class AuthTest extends TestCase
         $this->get('/')->assertSee('makeasite.gr')->assertSee('https://github.com/spaniakos/SecretSanta');
     }
 
+    public function test_ux_03_credit_links_open_safely_in_new_tabs(): void
+    {
+        $pages = [$this->get('/')->getContent(), $this->get('/missing-page')->getContent()];
+        foreach (['login', 'invitation', 'draw', 'reminder'] as $purpose) {
+            $pages[] = (new MagicLinkMail(str_repeat('a', 64), null, $purpose))->render();
+        }
+        foreach ($pages as $html) {
+            foreach (['https://makeasite.gr', 'https://github.com/spaniakos/SecretSanta'] as $url) {
+                self::assertStringContainsString('href="'.$url.'" target="_blank" rel="noopener noreferrer"', $html);
+            }
+        }
+    }
+
     public function test_auth_03_request_and_consumption_have_independent_ip_limits(): void
     {
         Mail::fake();

@@ -17,5 +17,5 @@
 @if($errors->any())<div class="notice error" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 @yield('content')
 </main>
-<footer>{{ __('A little mystery. A lot of Christmas.') }}<p>{{ __('Powered by') }} <a href="https://makeasite.gr" rel="noopener noreferrer">makeasite.gr</a> · <a href="https://github.com/spaniakos/SecretSanta" rel="noopener noreferrer">{{ __('Fork on GitHub') }}</a></p></footer>
+<footer>{{ __('A little mystery. A lot of Christmas.') }}<p>{{ __('Powered by') }} <a href="https://makeasite.gr" target="_blank" rel="noopener noreferrer">makeasite.gr</a> · <a href="https://github.com/spaniakos/SecretSanta" target="_blank" rel="noopener noreferrer">{{ __('Fork on GitHub') }}</a></p></footer>
 </body></html>
